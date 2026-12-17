@@ -1,0 +1,14 @@
+def handle(m, op, immediate):
+    if op not in (0x5c, 0x5d):
+        return False
+    if 1153 not in m.eips:
+        m.fail('invalid')
+    m.charge(100)
+    if op == 0x5c:
+        m.push(m.transient.get(m.pop(), 0))
+    else:
+        if m.static:
+            m.fail('static')
+        slot = m.pop()
+        m.transient[slot] = m.pop()
+    return True

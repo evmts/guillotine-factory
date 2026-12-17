@@ -1,0 +1,73 @@
+const pageSize = 4096
+const words = n => (n+31n)/32n
+const cost = n => n*3n + n*n/512n
+
+class Pages {
+  size = 0
+  map = new Map()
+  expand(machine,end) {
+    const w = words(end)
+    if (w*32n <= this.size) return
+    machine.charge(cost(w) - cost(BigInt(this.size/32)))
+    this.size = Number(w)*32
+  }
+  transfer(offset,bytes,write) {
+    let cursor = 0
+    while (cursor < bytes.length) {
+      const key = Math.floor(offset/pageSize), start = offset%pageSize
+      const n = Math.min(pageSize-start,bytes.length-cursor)
+      let page = this.map.get(key)
+      if (write) {
+        if (!page) this.map.set(key,page = Buffer.alloc(pageSize))
+        bytes.copy(page,start,cursor,cursor+n)
+      } else if (page) page.copy(bytes,cursor,start,start+n)
+      cursor += n
+      offset += n
+    }
+    return bytes
+  }
+  read(offset,n) { return this.transfer(Number(offset),Buffer.alloc(Number(n)),false) }
+  write(offset,bytes) { this.transfer(Number(offset),bytes,true) }
+}
+
+function slice(bytes,offset,n) {
+  const result = Buffer.alloc(n)
+  if (offset < bytes.length) bytes.copy(result,0,Number(offset))
+  return result
+}
+
+export function handle(m,op) {
+  const pages = m.pages ??= new Pages()
+  if ([0x36,0x38,0x59].includes(op)) {
+    m.charge(2)
+    m.push(BigInt(op===0x59 ? pages.size : (op===0x36 ? m.data : m.code).length))
+  } else if (op===0x35) {
+    m.charge(3)
+    m.push(BigInt('0x'+slice(m.data,m.pop(),32).toString('hex')))
+  } else if (op>=0x51 && op<=0x53) {
+    m.charge(3)
+    const addr = m.pop()
+    pages.expand(m,addr+(op===0x53 ? 1n : 32n))
+    if (op===0x51) m.push(BigInt('0x'+pages.read(addr,32).toString('hex')))
+    else if (op===0x52) pages.write(addr,Buffer.from(m.pop().toString(16).padStart(64,'0'),'hex'))
+    else pages.write(addr,Buffer.from([Number(m.pop() & 255n)]))
+  } else if ([0x37,0x39,0x5e].includes(op)) {
+    if (op===0x5e && !m.eips.has(5656)) m.fail('invalid')
+    const dest = m.pop(), src = m.pop(), n = m.pop()
+    m.charge(3n+3n*words(n))
+    if (n) {
+      pages.expand(m,n+(op===0x5e && src>dest ? src : dest))
+      pages.write(dest,op===0x5e ? pages.read(src,n) : slice(op===0x37 ? m.data : m.code,src,Number(n)))
+    }
+  } else if (op===0xf3 || op===0xfd) {
+    if (op===0xfd && !m.eips.has(140)) m.fail('invalid')
+    const offset = m.pop(), n = m.pop()
+    if (n) {
+      pages.expand(m,offset+n)
+      m.output = pages.read(offset,n).toString('hex')
+    }
+    m.status = op===0xfd ? 'revert' : 'ok'
+    m.halted = true
+  } else return false
+  return true
+}

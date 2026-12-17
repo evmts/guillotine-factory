@@ -1,0 +1,87 @@
+PAGE = 4096
+
+
+def cost(size):
+    count = size // 32
+    return count * 3 + count * count // 512
+
+
+class Pages:
+    def __init__(self):
+        self.size = 0
+        self.pages = {}
+
+    def expand(self, m, end):
+        if end > self.size:
+            size = (end + 31) // 32 * 32
+            m.charge(cost(size) - cost(self.size))
+            self.size = size
+
+    def segments(self, offset, n):
+        cursor = 0
+        while cursor < n:
+            page, start = divmod(offset + cursor, PAGE)
+            count = min(PAGE - start, n - cursor)
+            yield page, start, cursor, count
+            cursor += count
+
+    def read(self, offset, n):
+        data = bytearray(n)
+        for page, start, pos, count in self.segments(offset, n):
+            if page in self.pages:
+                data[pos:pos+count] = self.pages[page][start:start+count]
+        return data
+
+    def write(self, offset, data):
+        for page, start, pos, count in self.segments(offset, len(data)):
+            if page not in self.pages:
+                self.pages[page] = bytearray(PAGE)
+            self.pages[page][start:start+count] = data[pos:pos+count]
+
+
+def handle(m, op, immediate):
+    if not hasattr(m, 'pages'):
+        m.pages = Pages()
+    mem = m.pages
+    if op in (0x36, 0x38, 0x59):
+        m.charge(2)
+        m.push({0x36: len(m.data), 0x38: len(m.code), 0x59: mem.size}[op])
+    elif op == 0x35:
+        m.charge(3)
+        i = m.pop()
+        m.push(int.from_bytes(m.data[i:i+32].ljust(32, b'\0'), 'big'))
+    elif 0x51 <= op <= 0x53:
+        m.charge(3)
+        i = m.pop()
+        mem.expand(m, i + (1 if op == 0x53 else 32))
+        if op == 0x51:
+            m.push(int.from_bytes(mem.read(i, 32), 'big'))
+        elif op == 0x52:
+            mem.write(i, m.pop().to_bytes(32, 'big'))
+        else:
+            mem.write(i, bytes([m.pop() & 255]))
+    elif op in (0x37, 0x39, 0x5e):
+        if op == 0x5e and 5656 not in m.eips:
+            m.fail('invalid')
+        dest, src, n = m.pop(), m.pop(), m.pop()
+        m.charge(3 + 3 * ((n + 31) // 32))
+        if n:
+            mem.expand(m, n + (max(dest, src) if op == 0x5e else dest))
+            if op == 0x5e:
+                data = mem.read(src, n)
+            else:
+                source = m.data if op == 0x37 else m.code
+                data = source[src:src+n].ljust(n, b'\0')
+            mem.write(dest, data)
+    elif op in (0xf3, 0xfd):
+        if op == 0xfd and 140 not in m.eips:
+            m.fail('invalid')
+        i, n = m.pop(), m.pop()
+        if n:
+            mem.expand(m, i+n)
+            m.output = mem.read(i, n).hex()
+        m.status = 'revert' if op == 0xfd else 'ok'
+        m.halted = True
+    else:
+        return False
+    return True

@@ -1,0 +1,29 @@
+import {readFileSync} from 'node:fs'
+import {createInterface} from 'node:readline'
+import {Machine,Fault} from './contracts.mjs'
+import {handle as stack} from './stack.mjs'
+import {handle as arithmetic} from './arithmetic.mjs'
+import {handle as bits} from './bits.mjs'
+import {handle as memory} from './memory.mjs'
+import {handle as transient} from './transient.mjs'
+import {run} from './dispatch.mjs'
+
+const defaults = JSON.parse(readFileSync('rules.json','utf8')).eips
+function step(m,op,value) {
+  if (!stack(m,op,value) && !arithmetic(m,op) && !bits(m,op) && !memory(m,op) && !transient(m,op)) m.fail('invalid')
+}
+function execute(line) {
+  let m
+  try {
+    const request = JSON.parse(line)
+    m = new Machine({eips:defaults,...request})
+    run(m,step)
+    return m.result()
+  } catch(e) {
+    if (!(e instanceof Fault || e instanceof SyntaxError)) throw e
+    return {status:e instanceof Fault ? e.message : 'invalid',gas:0,stack:[],output:'',trace:m?.trace}
+  }
+}
+for await (const line of createInterface({input:process.stdin,crlfDelay:Infinity})) {
+  console.log(JSON.stringify(execute(line)))
+}

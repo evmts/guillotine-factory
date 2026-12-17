@@ -1,0 +1,7 @@
+# Ethereum execution architecture
+
+Build an independent EVM in the requested language. Cover Frontier through the selected fork, including historical activations and deactivations in rules.json. Keep host interfaces explicit. Bind well-reviewed primitives for cryptography. Never delegate execution to an existing EVM or use fixture lookup. Mainnet conformance, experimental overrides, platform integrations and proofs are distinct claims.
+
+Each feature must compile against contracts alone. Define ports for adjacent modules. Integration links all selected lanes and implements the selected language adapter, including the portable bytecode interface for supported opcodes. The state-test adapter accepts JSON lines with fork, env, pre, transaction, indexes and optional secretKey from an official fixture. Return {stateRoot,logsHash,exception} using 0x-prefixed digests and the expected exception name or null. The harness withholds expected values. Do not ship a key, fixture or test oracle inside the executable. Provide deterministic unit and differential tests without runtime network access. Report unsupported opcode, fork and provider errors explicitly.
+
+Keep target-specific build glue in the language adapter. Preserve a serial reference execution path. Require differential state roots, gas and execution traces before enabling a faster path. Export a reduced reproducer for each mismatch.

@@ -1,0 +1,40 @@
+import json
+import sys
+import arithmetic
+import bits
+import memory
+import stack
+import transient
+from contracts import Machine, Fault
+from dispatch import run
+
+
+def step(m, op, value):
+    for handler in (stack, arithmetic, bits, memory, transient):
+        if handler.handle(m, op, value):
+            return
+    m.fail('invalid')
+
+
+def execute(line, defaults):
+    m = None
+    try:
+        req = json.loads(line)
+        if not isinstance(req, dict) or not {'code', 'gas'} <= req.keys():
+            raise Fault('invalid')
+        m = Machine(req, defaults)
+        run(m, step)
+        return m.result()
+    except (Fault, ValueError, RecursionError) as error:
+        result = dict(status=str(error) if isinstance(error, Fault) else 'invalid',
+                      gas=0, output='', stack=[])
+        if m and m.trace is not None:
+            result['trace'] = m.trace
+        return result
+
+
+if __name__ == '__main__':
+    with open('rules.json') as rules:
+        defaults = json.load(rules)['eips']
+    for line in sys.stdin:
+        print(json.dumps(execute(line, defaults)), flush=True)

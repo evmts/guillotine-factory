@@ -1,0 +1,328 @@
+{
+  "2": {
+    "since": "homestead",
+    "lane": "transactions"
+  },
+  "7": {
+    "since": "homestead",
+    "lane": "calls"
+  },
+  "8": {
+    "since": "homestead",
+    "lane": "network"
+  },
+  "150": {
+    "since": "tangerine_whistle",
+    "lane": "calls"
+  },
+  "155": {
+    "since": "spurious_dragon",
+    "lane": "transactions"
+  },
+  "160": {
+    "since": "spurious_dragon",
+    "lane": "arithmetic"
+  },
+  "161": {
+    "since": "spurious_dragon",
+    "lane": "journal"
+  },
+  "170": {
+    "since": "spurious_dragon",
+    "lane": "creation"
+  },
+  "100": {
+    "since": "byzantium",
+    "lane": "blocks"
+  },
+  "140": {
+    "since": "byzantium",
+    "lane": "memory"
+  },
+  "196": {
+    "since": "byzantium",
+    "lane": "curves"
+  },
+  "197": {
+    "since": "byzantium",
+    "lane": "curves"
+  },
+  "198": {
+    "since": "byzantium",
+    "lane": "precompiles"
+  },
+  "211": {
+    "since": "byzantium",
+    "lane": "calls"
+  },
+  "214": {
+    "since": "byzantium",
+    "lane": "calls"
+  },
+  "649": {
+    "since": "byzantium",
+    "lane": "blocks"
+  },
+  "658": {
+    "since": "byzantium",
+    "lane": "transactions"
+  },
+  "145": {
+    "since": "constantinople",
+    "lane": "bits"
+  },
+  "1014": {
+    "since": "constantinople",
+    "lane": "creation"
+  },
+  "1052": {
+    "since": "constantinople",
+    "lane": "context"
+  },
+  "1283": {
+    "since": "constantinople",
+    "lane": "storage",
+    "until": "petersburg"
+  },
+  "152": {
+    "since": "istanbul",
+    "lane": "precompiles"
+  },
+  "1108": {
+    "since": "istanbul",
+    "lane": "curves"
+  },
+  "1344": {
+    "since": "istanbul",
+    "lane": "context"
+  },
+  "1884": {
+    "since": "istanbul",
+    "lane": "context"
+  },
+  "2028": {
+    "since": "istanbul",
+    "lane": "transactions"
+  },
+  "2200": {
+    "since": "istanbul",
+    "lane": "storage"
+  },
+  "2565": {
+    "since": "berlin",
+    "lane": "precompiles"
+  },
+  "2718": {
+    "since": "berlin",
+    "lane": "transactions"
+  },
+  "2929": {
+    "since": "berlin",
+    "lane": "storage"
+  },
+  "2930": {
+    "since": "berlin",
+    "lane": "transactions"
+  },
+  "1559": {
+    "since": "london",
+    "lane": "transactions"
+  },
+  "3198": {
+    "since": "london",
+    "lane": "context"
+  },
+  "3529": {
+    "since": "london",
+    "lane": "storage"
+  },
+  "3541": {
+    "since": "london",
+    "lane": "creation"
+  },
+  "4345": {
+    "since": "arrow_glacier",
+    "lane": "blocks"
+  },
+  "5133": {
+    "since": "gray_glacier",
+    "lane": "blocks"
+  },
+  "3675": {
+    "since": "merge",
+    "lane": "blocks"
+  },
+  "4399": {
+    "since": "merge",
+    "lane": "context"
+  },
+  "3651": {
+    "since": "shanghai",
+    "lane": "storage"
+  },
+  "3855": {
+    "since": "shanghai",
+    "lane": "stack"
+  },
+  "3860": {
+    "since": "shanghai",
+    "lane": "creation"
+  },
+  "4895": {
+    "since": "shanghai",
+    "lane": "blocks"
+  },
+  "1153": {
+    "since": "cancun",
+    "lane": "transient"
+  },
+  "4788": {
+    "since": "cancun",
+    "lane": "blocks"
+  },
+  "4844": {
+    "since": "cancun",
+    "lane": "blobs"
+  },
+  "5656": {
+    "since": "cancun",
+    "lane": "memory"
+  },
+  "6780": {
+    "since": "cancun",
+    "lane": "creation"
+  },
+  "7516": {
+    "since": "cancun",
+    "lane": "blobs"
+  },
+  "2537": {
+    "since": "prague",
+    "lane": "curves"
+  },
+  "2935": {
+    "since": "prague",
+    "lane": "blocks"
+  },
+  "6110": {
+    "since": "prague",
+    "lane": "blocks"
+  },
+  "7002": {
+    "since": "prague",
+    "lane": "blocks"
+  },
+  "7251": {
+    "since": "prague",
+    "lane": "blocks"
+  },
+  "7623": {
+    "since": "prague",
+    "lane": "transactions"
+  },
+  "7685": {
+    "since": "prague",
+    "lane": "blocks"
+  },
+  "7691": {
+    "since": "prague",
+    "lane": "blobs"
+  },
+  "7702": {
+    "since": "prague",
+    "lane": "delegation"
+  },
+  "7594": {
+    "since": "osaka",
+    "lane": "blobs"
+  },
+  "7823": {
+    "since": "osaka",
+    "lane": "precompiles"
+  },
+  "7825": {
+    "since": "osaka",
+    "lane": "transactions"
+  },
+  "7883": {
+    "since": "osaka",
+    "lane": "precompiles"
+  },
+  "7892": {
+    "since": "osaka",
+    "lane": "blobs"
+  },
+  "7918": {
+    "since": "osaka",
+    "lane": "blobs"
+  },
+  "7934": {
+    "since": "osaka",
+    "lane": "blocks"
+  },
+  "7939": {
+    "since": "osaka",
+    "lane": "bits"
+  },
+  "7951": {
+    "since": "osaka",
+    "lane": "curves"
+  },
+  "2780": {
+    "since": "amsterdam",
+    "lane": "transactions"
+  },
+  "7843": {
+    "since": "amsterdam",
+    "lane": "context"
+  },
+  "7928": {
+    "since": "amsterdam",
+    "lane": "parallel"
+  },
+  "8037": {
+    "since": "amsterdam",
+    "lane": "storage"
+  },
+  "8141": {
+    "since": "bogota",
+    "lane": "transactions"
+  },
+  "8250": {
+    "since": "bogota",
+    "lane": "transactions"
+  },
+  "8288": {
+    "since": "bogota",
+    "lane": "delegation"
+  },
+  "7708": {
+    "since": "amsterdam",
+    "lane": "hash_log",
+    "optional": true
+  },
+  "7954": {
+    "since": "amsterdam",
+    "lane": "creation",
+    "optional": true
+  },
+  "8024": {
+    "since": "amsterdam",
+    "lane": "stack",
+    "optional": true
+  },
+  "8038": {
+    "since": "amsterdam",
+    "lane": "storage",
+    "optional": true
+  },
+  "8246": {
+    "since": "amsterdam",
+    "lane": "creation",
+    "optional": true
+  },
+  "3155": {
+    "since": "tooling",
+    "lane": "trace"
+  }
+}

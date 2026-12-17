@@ -1,0 +1,68 @@
+# Building a variant
+
+Use a trusted checkout with Node 24, Bun 1.4.5 and Python 3.9 or newer. Run from the repository root.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+bun run compile
+node factory.mjs plan
+node factory.mjs ci --out .vibe/demo
+(cd .vibe/demo/workspace && echo '{"code":"6014601601","gas":9,"trace":true}' | node src/integration.mjs)
+```
+
+Expect stack `["2a"]`, trace `[0,2,4]`, status `ok` and zero remaining gas. The working directory supplies rules.json. Python uses `python3 -B src/integration.py`. The [wire format](../prompts/design/kernel.md) defines JSON lines with unprefixed hex. Keep inputs small. These development kernels buffer lines and optional traces and have no hostile workload isolation.
+
+Omit `--out` for a unique .vibe run directory. Named runs require a new directory under an existing parent. Inspect workspace/, run-report.json, store/factory.sqlite and ci-report.json. A build report records authorship and reuse. Only a passing CI report for the same execution establishes the measured checks.
+
+## Make a choice
+
+Copy a product JSON file or pass flags. Each comma-separated list flag replaces the corresponding list. Use an empty string to clear a list.
+
+| Field | Examples and constraints |
+| --- | --- |
+| scope | `kernel` for a portable bytecode frame or `complete` for the architecture including transactions, state and host services. Select in the product file. |
+| architecture | `--architecture mini` streams bytes. `--architecture guillotine` decodes a schedule with original PCs. |
+| language | `--language python` or `javascript` for verified kernels. Go, Rust and Zig have starting adapters requiring authoring. |
+| fork | `--fork cancun`. See [the ordered fork list](../factory/prompts.mjs) and [EIP registry](../prompts/eips.json). The table models the upstream project's choices, including proposals. It is not a mainnet release calendar. |
+| enable, disable | `--disable 3855,5656` is a custom experiment. Kernel gates cover 140, 145, 160, 1153, 3855, 5656 and 7939. The generated history table preserves original activation boundaries. Overrides affect the selected default set only. |
+| choices | `--choice memory=paged` adds [one decision](../prompts/decisions/memory/paged.md) to the memory lane. JSON equivalent `"choices":{"memory":"paged"}`. Multiple choices use commas. |
+| options | Complete only. `--options fusion,jit,parallel,trace,abi,wasm,chains,rollups,devtools,proofs,network`. Fusion and JIT require scheduled execution. Rollups require chains. Developer tools require tracing. Experimental pq requires bogota. |
+
+For a custom memory policy, write prompts/decisions/memory/my_policy.md. Specify invariants and failure cases. Add independent tests to the owned Markdown vectors and to factory/checks.mjs where appropriate. Use `--choice memory=my_policy`. To add another language, start with a [language brief](../prompts/languages), choose a lowercase ID, define a file extension and compile, run, unit and state argv arrays. Specify a module ABI, toolchain, numeric safety and tests. The first JSON fence is executable configuration. Add any required manifest or test layout support to factory/ci.mjs and factory/prompts.mjs. A language brief alone does not guarantee a working port.
+
+## Author an unrecorded step
+
+Run a concrete example that changes arithmetic representation. Use the same product and flags in every round. Packet directories are deliberately single-use.
+
+```sh
+mkdir -p .vibe/answers
+node factory.mjs plan --choice arithmetic=limbs --answers .vibe/answers --packets .vibe/round1
+```
+
+1. Open each ready JSON packet. Follow its system and prompt, including declared inputs. Write the complete requested source, without fences, to `.vibe/answers/<stepKey>.txt`. Do not touch the workspace. An agent may answer independent packets concurrently.
+2. Re-plan with the same answers and a new packet directory. New inputs expose the next requests. A changed response invalidates dependent keys. Repeat until no author or pending rows remain. Review the answers.
+3. Record, inspect the complete output, then test in isolation.
+
+```sh
+node factory.mjs record --choice arithmetic=limbs --answers .vibe/answers --out .vibe/variant
+node factory.mjs ci --choice arithmetic=limbs --records .vibe/variant/records --reviewed
+```
+
+Use `--cold` on plan and record for no seeded inputs. Default interactive author identity is codex-session. If another agent authors the entire program use `--model NAME` on plan and record. A different provider or model identity invalidates the code it owns. The records, adjacent .sha256 and .identity.json files form the portable result. Never replace the trusted digest based on an untrusted download.
+
+For a trusted local author executable use `node factory.mjs record --agent /absolute/path --model MODEL --limit 8 --jobs 3`. The executable reads one JSON object on stdin containing stepKey, id, path, system, task and prompt, and writes only the requested UTF-8 file on stdout. The host sets a fresh working directory and HOME, passes PATH, bounds stdout to 1 MiB and sets a 180-second timeout. Limit counts invocations, including failures. It is not a dollar budget. The executable is responsible for enforcing the selected model and provider policy. No shell, automatic repair or paid provider is configured. Review the executable, PATH and adapters before use. File declarations and a fresh directory are not an OS sandbox. CI executes the configured commands. Use a disposable offline environment without secrets for generated code.
+
+## Complete architecture
+
+```sh
+node factory.mjs plan --product products/guillotine.json
+node factory.mjs plan --product products/mini-full.json
+```
+
+Use the same packet loop. Complete builds generate unit tests as source before writing each implementation. Keep the shared contract small enough to let each feature compile against its ports. Integration consumes each implementation and the fork table. Run CI only after reviewing all generated files. Supply a trusted Ethereum GeneralStateTests JSON file and an independently pinned SHA-256 digest.
+
+```sh
+node factory.mjs ci --product products/guillotine.json --records .vibe/variant/records --reviewed --fixtures FILE.json --digest SHA256
+```
+
+The [complete protocol](../prompts/design/complete.md) specifies state requests. Use public fixture accounts only. The runner sends env, pre, config, transaction, indexes and fork. It withholds expected post-state, compares state root, logs hash and exception, and rejects unsupported forks, empty suites or missing results. See an [official example](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/packages/testing/src/execution_testing/specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json). A passing file proves only the submitted cases. Full fork coverage, blockchain tests, fuzzing, security review and performance qualification are separate work. No complete-profile binaries or passing full-suite results are distributed here.

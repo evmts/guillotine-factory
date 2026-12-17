@@ -1,0 +1,13 @@
+# Arithmetic
+
+Implement opcodes 01 through 0b. Pop the top operand first. Use exact wide arithmetic for ADDMOD and MULMOD and truncate signed division toward zero. Bound EXP by modular exponentiation and meter significant exponent bytes.
+
+# EIP-160 · EXP cost increase
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-160) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-160.md)
+
+Owner `arithmetic` · Profile `spurious_dragon`
+
+Charge EXP per significant exponent byte. Compare 0xff and 0x100 at both 10 and 50 gas per byte.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

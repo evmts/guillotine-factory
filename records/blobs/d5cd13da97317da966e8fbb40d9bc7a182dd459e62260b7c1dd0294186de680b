@@ -1,0 +1,33 @@
+import {mask, signed} from './contracts.mjs'
+
+export function handle(m, op) {
+  if (op < 1 || op > 11) return false
+  m.charge([0,3,5,3,5,5,5,5,8,8,10,5][op])
+  let a = m.pop(), b = m.pop(), v
+  switch (op) {
+    case 1: v = a+b; break
+    case 2: v = a*b; break
+    case 3: v = a-b; break
+    case 4: v = b ? a/b : 0n; break
+    case 5: v = b ? signed(a)/signed(b) : 0n; break
+    case 6: v = b ? a%b : 0n; break
+    case 7: v = b ? signed(a)%signed(b) : 0n; break
+    case 8: case 9: {
+      const mod = m.pop()
+      v = mod ? (op === 8 ? a+b : a*b) % mod : 0n
+      break
+    }
+    case 10:
+      m.charge((m.eips.has(160) ? 50 : 10) * (b ? Math.ceil(b.toString(16).length/2) : 0))
+      v = 1n
+      while (b) {
+        if (b & 1n) v = v*a & mask
+        b >>= 1n
+        a = a*a & mask
+      }
+      break
+    case 11: v = a >= 31n ? b : BigInt.asIntN(Number(a+1n)*8,b)
+  }
+  m.push(v)
+  return true
+}

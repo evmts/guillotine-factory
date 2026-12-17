@@ -1,0 +1,20 @@
+{
+  "architecture": "guillotine",
+  "scope": "complete",
+  "language": "zig",
+  "fork": "osaka",
+  "enable": [],
+  "disable": [],
+  "options": [
+    "fusion",
+    "jit",
+    "parallel",
+    "trace",
+    "abi",
+    "wasm",
+    "chains",
+    "rollups",
+    "devtools",
+    "proofs"
+  ]
+}

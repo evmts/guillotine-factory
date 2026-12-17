@@ -1,0 +1,42 @@
+def schedule(code):
+    entries, destinations = {}, set()
+    i = 0
+    while i < len(code):
+        pc = i
+        op = code[i]
+        i += 1
+        if op == 0x5b:
+            destinations.add(pc)
+        n = op - 0x5f if 0x60 <= op <= 0x7f else 0
+        value = int.from_bytes(code[i:i+n].ljust(n, b'\0'), 'big')
+        i += n
+        entries[pc] = (op, value, i)
+    return entries, destinations
+
+
+def run(m, step):
+    entries, destinations = schedule(m.code)
+    while not m.halted and m.pc < len(m.code):
+        pc = m.pc
+        op, value, m.pc = entries[pc]
+        if m.trace is not None:
+            m.trace.append(pc)
+        if op == 0:
+            return
+        if op == 0x5b:
+            m.charge(1)
+        elif op == 0x58:
+            m.charge(2)
+            m.push(pc)
+        elif op == 0x5a:
+            m.charge(2)
+            m.push(m.gas)
+        elif op in (0x56, 0x57):
+            m.charge(8 if op == 0x56 else 10)
+            target = m.pop()
+            if op == 0x56 or m.pop():
+                if target not in destinations:
+                    m.fail('bad_jump')
+                m.pc = target
+        else:
+            step(m, op, value)

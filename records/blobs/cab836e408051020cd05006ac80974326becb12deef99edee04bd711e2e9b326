@@ -1,0 +1,21 @@
+def handle(m, op, immediate):
+    if op == 0x50:
+        m.charge(2)
+        m.pop()
+    elif 0x5f <= op <= 0x7f:
+        if op == 0x5f and 3855 not in m.eips:
+            m.fail('invalid')
+        m.charge(2 if op == 0x5f else 3)
+        m.push(immediate)
+    elif 0x80 <= op <= 0x9f:
+        m.charge(3)
+        depth = 1 + op - (0x80 if op < 0x90 else 0x8f)
+        if len(m.stack) < depth:
+            m.fail('underflow')
+        if op < 0x90:
+            m.push(m.stack[-depth])
+        else:
+            m.stack[-1], m.stack[-depth] = m.stack[-depth], m.stack[-1]
+    else:
+        return False
+    return True

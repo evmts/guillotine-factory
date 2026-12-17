@@ -1,0 +1,29 @@
+import {signed} from './contracts.mjs'
+
+export function handle(m, op) {
+  if (op < 0x10 || op > 0x1e) return false
+  if (op >= 0x1b && !m.eips.has(op === 0x1e ? 7939 : 145)) m.fail('invalid')
+  m.charge(op === 0x1e ? 5 : 3)
+  const a = m.pop()
+  if (op === 0x15) m.push(BigInt(!a))
+  else if (op === 0x19) m.push(~a)
+  else if (op === 0x1e) m.push(BigInt(a ? 256-a.toString(2).length : 256))
+  else {
+    const b = m.pop()
+    switch (op) {
+      case 0x10: m.push(BigInt(a<b)); break
+      case 0x11: m.push(BigInt(a>b)); break
+      case 0x12: m.push(BigInt(signed(a)<signed(b))); break
+      case 0x13: m.push(BigInt(signed(a)>signed(b))); break
+      case 0x14: m.push(BigInt(a===b)); break
+      case 0x16: m.push(a&b); break
+      case 0x17: m.push(a|b); break
+      case 0x18: m.push(a^b); break
+      case 0x1a: m.push(a<32n ? (b >> (248n-8n*a)) & 255n : 0n); break
+      case 0x1b: m.push(a<256n ? b<<a : 0n); break
+      case 0x1c: m.push(a<256n ? b>>a : 0n); break
+      case 0x1d: m.push(signed(b) >> (a<256n ? a : 256n))
+    }
+  }
+  return true
+}

@@ -1,0 +1,29 @@
+const size = op => op >= 0x60 && op <= 0x7f ? op-0x5f : 0
+
+export function run(m,step) {
+  const dest = new Set()
+  for (let i=0; i<m.code.length; i+=1+size(m.code[i])) {
+    if (m.code[i] === 0x5b) dest.add(BigInt(i))
+  }
+  while (!m.halted && m.pc < m.code.length) {
+    const pc = m.pc, op = m.code[m.pc++]
+    m.trace?.push(pc)
+    if (!op) break
+    if (op === 0x56 || op === 0x57) {
+      m.charge(op === 0x56 ? 8 : 10)
+      const target = m.pop()
+      if (op === 0x56 || m.pop()) {
+        if (!dest.has(target)) m.fail('bad_jump')
+        m.pc = Number(target)
+      }
+    } else if (op === 0x5b) m.charge(1)
+    else if (op === 0x58 || op === 0x5a) {
+      m.charge(2)
+      m.push(BigInt(op === 0x58 ? pc : m.gas))
+    } else {
+      let value = 0n
+      for (let n=size(op); n>0; n--) value = value*256n + BigInt(m.code[m.pc++] ?? 0)
+      step(m,op,value)
+    }
+  }
+}

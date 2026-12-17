@@ -1,0 +1,69 @@
+import re
+
+MASK = (1 << 256) - 1
+
+
+def signed(word):
+    return word - (1 << 256) if word >> 255 else word
+
+
+class Fault(Exception):
+    pass
+
+
+def decode(value):
+    if not isinstance(value, str) or len(value) > 2097152 or len(value) % 2 or re.search('[^0-9a-fA-F]', value):
+        raise Fault('invalid')
+    return bytes.fromhex(value)
+
+
+class Machine:
+    """Each handle(machine, opcode, immediate) returns a bool. run(machine, step) drives the frame."""
+
+    def __init__(self, req, default_eips):
+        self.gas = req['gas']
+        rules = req.get('eips', default_eips)
+        self.static = req.get('static', False)
+        trace = req.get('trace', False)
+        if type(self.gas) is not int or not 0 <= self.gas <= 30000000:
+            self.fail('invalid')
+        if type(rules) is not list or any(type(e) is not int for e in rules):
+            self.fail('invalid')
+        if type(trace) is not bool or type(self.static) is not bool:
+            self.fail('invalid')
+        self.trace = [] if trace else None
+        self.code = decode(req['code'])
+        self.data = decode(req.get('data', ''))
+        self.eips = set(rules)
+        self.stack = []
+        self.memory = bytearray()
+        self.transient = {}
+        self.pc = 0
+        self.halted = False
+        self.status = 'ok'
+        self.output = ''
+
+    def fail(self, status):
+        raise Fault(status)
+
+    def charge(self, cost):
+        if self.gas < cost:
+            self.fail('out_of_gas')
+        self.gas -= cost
+
+    def push(self, value):
+        if len(self.stack) == 1024:
+            self.fail('overflow')
+        self.stack.append(value & MASK)
+
+    def pop(self):
+        if not self.stack:
+            self.fail('underflow')
+        return self.stack.pop()
+
+    def result(self):
+        result = dict(status=self.status, gas=self.gas, output=self.output,
+                      stack=[format(v, 'x') for v in self.stack])
+        if self.trace is not None:
+            result['trace'] = self.trace
+        return result

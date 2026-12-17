@@ -1,0 +1,55 @@
+def words(n):
+    return (n + 31) // 32
+
+
+def cost(w):
+    return w * 3 + w * w // 512
+
+
+def expand(m, end):
+    old = len(m.memory) // 32
+    new = words(end)
+    if new > old:
+        m.charge(cost(new) - cost(old))
+        m.memory.extend(bytes((new - old) * 32))
+
+
+def handle(m, op, immediate):
+    if op in (0x36, 0x38, 0x59):
+        m.charge(2)
+        m.push(len({0x36: m.data, 0x38: m.code, 0x59: m.memory}[op]))
+    elif op == 0x35:
+        m.charge(3)
+        i = m.pop()
+        m.push(int.from_bytes(m.data[i:i+32].ljust(32, b'\0'), 'big'))
+    elif 0x51 <= op <= 0x53:
+        m.charge(3)
+        i = m.pop()
+        expand(m, i + (1 if op == 0x53 else 32))
+        if op == 0x51:
+            m.push(int.from_bytes(m.memory[i:i+32], 'big'))
+        elif op == 0x52:
+            m.memory[i:i+32] = m.pop().to_bytes(32, 'big')
+        else:
+            m.memory[i] = m.pop() & 255
+    elif op in (0x37, 0x39, 0x5e):
+        if op == 0x5e and 5656 not in m.eips:
+            m.fail('invalid')
+        dest, src, n = m.pop(), m.pop(), m.pop()
+        m.charge(3 + 3 * words(n))
+        if n:
+            expand(m, n + (max(dest, src) if op == 0x5e else dest))
+            source = {0x37: m.data, 0x39: m.code, 0x5e: m.memory}[op]
+            m.memory[dest:dest+n] = source[src:src+n].ljust(n, b'\0')
+    elif op in (0xf3, 0xfd):
+        if op == 0xfd and 140 not in m.eips:
+            m.fail('invalid')
+        i, n = m.pop(), m.pop()
+        if n:
+            expand(m, i + n)
+            m.output = m.memory[i:i+n].hex()
+        m.status = 'revert' if op == 0xfd else 'ok'
+        m.halted = True
+    else:
+        return False
+    return True

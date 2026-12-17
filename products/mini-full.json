@@ -1,0 +1,15 @@
+{
+  "architecture": "mini",
+  "scope": "complete",
+  "language": "zig",
+  "fork": "osaka",
+  "enable": [],
+  "disable": [],
+  "options": [
+    "trace",
+    "abi",
+    "wasm",
+    "devtools",
+    "proofs"
+  ]
+}

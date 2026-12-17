@@ -1,0 +1,55 @@
+const words = n => (n+31n)/32n
+const cost = w => 3n*w + w*w/512n
+function expand(m,end) {
+  const w = words(end), old = BigInt(m.memory.length/32)
+  if (old >= w) return
+  m.charge(cost(w)-cost(old))
+  const size = Number(w)*32
+  if (!m.buffer || size > m.buffer.length) {
+    m.buffer = Buffer.alloc(Math.max(size,2*m.memory.length))
+    m.memory.copy(m.buffer)
+  }
+  m.memory = m.buffer.subarray(0,size)
+}
+function copy(to,bytes,at) {
+  to.fill(0)
+  if (at < bytes.length) bytes.copy(to,0,Number(at))
+}
+
+export function handle(m,op) {
+  if ([0x36,0x38,0x59].includes(op)) {
+    m.charge(2)
+    m.push(BigInt((op===0x36 ? m.data : op===0x38 ? m.code : m.memory).length))
+  } else if (op === 0x35) {
+    m.charge(3)
+    const word = Buffer.alloc(32)
+    copy(word,m.data,m.pop())
+    m.push(BigInt('0x'+word.toString('hex')))
+  } else if (op >= 0x51 && op <= 0x53) {
+    m.charge(3)
+    const at = m.pop()
+    expand(m,at+(op===0x53 ? 1n : 32n))
+    const a = Number(at)
+    if (op === 0x51) m.push(BigInt('0x'+m.memory.toString('hex',a,a+32)))
+    else if (op === 0x52) m.memory.write(m.pop().toString(16).padStart(64,'0'),a,32,'hex')
+    else m.memory[a] = Number(m.pop() & 255n)
+  } else if ([0x37,0x39,0x5e].includes(op)) {
+    if (op === 0x5e && !m.eips.has(5656)) m.fail('invalid')
+    const dest = m.pop(), src = m.pop(), n = m.pop()
+    m.charge(3n+3n*words(n))
+    if (!n) return true
+    expand(m,n+(op===0x5e && src>dest ? src : dest))
+    if (op === 0x5e) m.memory.copyWithin(Number(dest),Number(src),Number(src+n))
+    else copy(m.memory.subarray(Number(dest),Number(dest+n)),op===0x37 ? m.data : m.code,src)
+  } else if (op === 0xf3 || op === 0xfd) {
+    if (op === 0xfd && !m.eips.has(140)) m.fail('invalid')
+    const offset = m.pop(), n = m.pop()
+    if (n) {
+      expand(m,offset+n)
+      m.output = m.memory.toString('hex',Number(offset),Number(offset+n))
+    }
+    m.status = op === 0xfd ? 'revert' : 'ok'
+    m.halted = true
+  } else return false
+  return true
+}

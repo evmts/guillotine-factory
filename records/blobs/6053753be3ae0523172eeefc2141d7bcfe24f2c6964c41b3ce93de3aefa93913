@@ -1,0 +1,27 @@
+# Memory
+
+Implement MLOAD, MSTORE, MSTORE8, MSIZE, MCOPY, CODESIZE, CODECOPY, CALLDATASIZE, CALLDATALOAD, CALLDATACOPY, RETURN and REVERT. Charge expansion C(w) = 3w + floor(w²/512) before allocation. RETURN and REVERT stop dispatch and preserve output bytes.
+
+# EIP-140 · REVERT instruction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-140) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-140.md)
+
+Owner `memory` · Profile `byzantium`
+
+REVERT returns a memory slice, discards child state and preserves unused gas. Contrast an invalid opcode.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-5656 · MCOPY - Memory copying instruction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-5656) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-5656.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip5656_mcopy)
+
+Owner `memory` · Profile `cancun`
+
+MCOPY (0x5e) charges 3 plus 3 per word plus expansion. Copy as if through a temporary buffer. Zero length ignores enormous offsets.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# Lazy memory pages
+
+Keep the logical word-aligned high water mark separate from allocated bytes. Allocate 4 KiB pages only on writes. Reads in missing pages yield zero. An overlapping MCOPY must observe the original source even across pages. Keep gas identical to the contiguous model. Exercise MSTORE at 4095, read the two pages back, and return the bytes spanning the boundary. Test huge unallocated reads and a zero-length copy.

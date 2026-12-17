@@ -1,0 +1,36 @@
+def width(op):
+    return op - 0x5f if 0x60 <= op <= 0x7f else 0
+
+
+def run(m, step):
+    destinations = set()
+    i = 0
+    while i < len(m.code):
+        if m.code[i] == 0x5b:
+            destinations.add(i)
+        i += 1 + width(m.code[i])
+    while not m.halted and m.pc < len(m.code):
+        pc = m.pc
+        op = m.code[pc]
+        if m.trace is not None:
+            m.trace.append(pc)
+        m.pc += 1
+        if op == 0:
+            break
+        if op in (0x56, 0x57):
+            m.charge(8 if op == 0x56 else 10)
+            target = m.pop()
+            if op == 0x56 or m.pop():
+                if target not in destinations:
+                    m.fail('bad_jump')
+                m.pc = target
+        elif op == 0x5b:
+            m.charge(1)
+        elif op in (0x58, 0x5a):
+            m.charge(2)
+            m.push(pc if op == 0x58 else m.gas)
+        else:
+            n = width(op)
+            value = int.from_bytes(m.code[m.pc:m.pc+n].ljust(n, b'\0'), 'big') if n else 0
+            m.pc += n
+            step(m, op, value)

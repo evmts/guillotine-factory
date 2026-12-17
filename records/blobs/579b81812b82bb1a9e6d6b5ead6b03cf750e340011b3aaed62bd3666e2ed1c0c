@@ -1,0 +1,44 @@
+from contracts import signed
+
+
+def handle(m, op, immediate):
+    if not 0x10 <= op <= 0x1e:
+        return False
+    if op >= 0x1b and (7939 if op == 0x1e else 145) not in m.eips:
+        m.fail('invalid')
+    m.charge(5 if op == 0x1e else 3)
+    a = m.pop()
+    if op == 0x15:
+        value = not a
+    elif op == 0x19:
+        value = ~a
+    elif op == 0x1e:
+        value = 256 - a.bit_length()
+    else:
+        b = m.pop()
+        if op == 0x10:
+            value = a < b
+        elif op == 0x11:
+            value = a > b
+        elif op == 0x12:
+            value = signed(a) < signed(b)
+        elif op == 0x13:
+            value = signed(a) > signed(b)
+        elif op == 0x14:
+            value = a == b
+        elif op == 0x16:
+            value = a & b
+        elif op == 0x17:
+            value = a | b
+        elif op == 0x18:
+            value = a ^ b
+        elif op == 0x1a:
+            value = b >> (248 - 8 * a) & 255 if a < 32 else 0
+        elif op == 0x1b:
+            value = b << min(256, a)
+        elif op == 0x1c:
+            value = b >> min(256, a)
+        else:
+            value = signed(b) >> min(256, a)
+    m.push(int(value))
+    return True

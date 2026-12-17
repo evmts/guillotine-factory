@@ -1,0 +1,11 @@
+export function handle(m, op) {
+  if (op !== 0x5c && op !== 0x5d) return false
+  if (!m.eips.has(1153)) m.fail('invalid')
+  m.charge(100)
+  if (op === 0x5c) m.push(m.transient.get(m.pop()) ?? 0n)
+  else {
+    if (m.static) m.fail('static')
+    m.transient.set(m.pop(),m.pop())
+  }
+  return true
+}

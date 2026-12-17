@@ -1,0 +1,41 @@
+export const mask = (1n << 256n) - 1n
+export const signed = x => BigInt.asIntN(256, x)
+export class Fault extends Error {}
+function bytes(hex) {
+  if (typeof hex !== 'string' || hex.length > 2097152 || hex.length % 2 || /[^0-9a-f]/i.test(hex)) throw new Fault('invalid')
+  return Buffer.from(hex, 'hex')
+}
+
+// Handler(machine, opcode, immediate: bigint) -> boolean. run(machine, step) drives a frame.
+export class Machine {
+  constructor({code, data='', gas, eips, static:readOnly=false, trace=false}) {
+    if (!Number.isInteger(gas) || gas < 0 || gas > 30000000 || !Array.isArray(eips) ||
+        !eips.every(Number.isSafeInteger) || typeof trace !== 'boolean' || typeof readOnly !== 'boolean') throw new Fault('invalid')
+    this.gas = gas
+    this.code = bytes(code)
+    this.data = bytes(data)
+    this.static = readOnly
+    this.trace = trace ? [] : undefined
+    this.eips = new Set(eips)
+    this.stack = []
+    this.memory = Buffer.alloc(0)
+    this.transient = new Map()
+    this.pc = 0
+    this.output = ''
+    this.status = 'ok'
+    this.halted = false
+  }
+  fail(reason) { throw new Fault(reason) }
+  charge(cost) {
+    if (cost > this.gas) this.fail('out_of_gas')
+    this.gas -= Number(cost)
+  }
+  push(x) {
+    if (this.stack.length === 1024) this.fail('overflow')
+    this.stack.push(x & mask)
+  }
+  pop() { return this.stack.pop() ?? this.fail('underflow') }
+  result() {
+    return {status:this.status, gas:this.gas, output:this.output, stack:this.stack.map(x=>x.toString(16)), trace:this.trace}
+  }
+}

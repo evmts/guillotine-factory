@@ -1,0 +1,3 @@
+# Integration
+
+Wire the selected handlers and dispatch by importing their actual exports. Provide a line-oriented CLI implementing the shared contract. Test multiple inputs, bounded malformed input handling, and isolation. No embedded cases or expected-output lookup.

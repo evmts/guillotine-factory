@@ -1,0 +1,35 @@
+function schedule(code) {
+  const items = new Map(), jumps = new Map()
+  for (let i=0; i<code.length;) {
+    const pc = i, op = code[i++]
+    if (op === 0x5b) jumps.set(BigInt(pc),pc)
+    let value = 0n
+    if (op >= 0x60 && op <= 0x7f) {
+      for (let j=0; j<op-0x5f; j++) value = (value<<8n) | BigInt(code[i++] ?? 0)
+    }
+    items.set(pc,{pc,op,value,next:i})
+  }
+  return {items,jumps}
+}
+
+export function run(m,step) {
+  const {items,jumps} = schedule(m.code)
+  while (!m.halted && m.pc < m.code.length) {
+    const {pc,op,value,next} = items.get(m.pc)
+    m.pc = next
+    m.trace?.push(pc)
+    switch (op) {
+      case 0: return
+      case 0x56: case 0x57: {
+        m.charge(op === 0x56 ? 8 : 10)
+        const target = m.pop()
+        if (op === 0x56 || m.pop()) m.pc = jumps.get(target) ?? m.fail('bad_jump')
+        break
+      }
+      case 0x58: m.charge(2); m.push(BigInt(pc)); break
+      case 0x5a: m.charge(2); m.push(BigInt(m.gas)); break
+      case 0x5b: m.charge(1); break
+      default: step(m,op,value)
+    }
+  }
+}

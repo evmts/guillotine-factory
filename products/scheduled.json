@@ -1,0 +1,9 @@
+{
+  "architecture": "guillotine",
+  "scope": "kernel",
+  "language": "javascript",
+  "fork": "osaka",
+  "enable": [],
+  "disable": [],
+  "options": []
+}

@@ -1,0 +1,39 @@
+from contracts import MASK, signed
+
+
+def handle(m, op, immediate):
+    if not 1 <= op <= 11:
+        return False
+    m.charge((0, 3, 5, 3, 5, 5, 5, 5, 8, 8, 10, 5)[op])
+    a, b = m.pop(), m.pop()
+    if op == 1:
+        value = a + b
+    elif op == 2:
+        value = a * b
+    elif op == 3:
+        value = a - b
+    elif op == 4:
+        value = a // b if b else 0
+    elif op == 5:
+        a, b = signed(a), signed(b)
+        value = abs(a) // abs(b) if b else 0
+        if (a < 0) != (b < 0):
+            value = -value
+    elif op == 6:
+        value = a % b if b else 0
+    elif op == 7:
+        a, b = signed(a), signed(b)
+        value = abs(a) % abs(b) if b else 0
+        if a < 0:
+            value = -value
+    elif op in (8, 9):
+        modulus = m.pop()
+        value = (a + b if op == 8 else a * b) % modulus if modulus else 0
+    elif op == 10:
+        m.charge(((b.bit_length() + 7) // 8) * (50 if 160 in m.eips else 10))
+        value = pow(a, b, MASK + 1)
+    else:
+        sign = 1 << (8 * min(a, 31) + 7)
+        value = (b & (sign - 1)) - (b & sign)
+    m.push(value)
+    return True

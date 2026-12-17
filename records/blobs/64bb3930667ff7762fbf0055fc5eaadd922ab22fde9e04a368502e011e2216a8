@@ -1,0 +1,36 @@
+[
+  {
+    "input": {
+      "code": "",
+      "gas": 0
+    },
+    "expect": {
+      "gas": 0,
+      "status": "ok",
+      "stack": [],
+      "output": ""
+    }
+  },
+  {
+    "input": {
+      "code": "00",
+      "gas": 7
+    },
+    "expect": {
+      "gas": 7,
+      "status": "ok",
+      "stack": [],
+      "output": ""
+    }
+  },
+  {
+    "input": {
+      "code": "fe",
+      "gas": 3
+    },
+    "expect": {
+      "gas": 0,
+      "status": "invalid"
+    }
+  }
+]
