@@ -114,6 +114,8 @@ export function states(product, { fixtures, digest }) {
     for (const [fork, cases] of Object.entries(post)) {
       const alias = {
         Paris: "merge",
+        TangerineWhistle: "tangerine_whistle",
+        SpuriousDragon: "spurious_dragon",
         EIP150: "tangerine_whistle",
         EIP158: "spurious_dragon",
         ConstantinopleFix: "petersburg",
@@ -141,5 +143,7 @@ export function states(product, { fixtures, digest }) {
 export function compareStates(rows, stdout) {
   const lines = stdout.trim().split("\n")
   assert(rows.length && lines.length === rows.length, "Missing or extra state results")
-  rows.forEach(({ expect }, i) => assert.deepEqual(JSON.parse(lines[i]), expect, "State case " + i))
+  rows.forEach(({ expect, location }, i) =>
+    assert.deepEqual(JSON.parse(lines[i]), expect, "State case " + (location ?? i)),
+  )
 }

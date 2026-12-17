@@ -11,7 +11,8 @@ import { verification, FACTORY_VERSION } from "../dist/Guillotine.js"
 import { freshFlowMemoryLayer } from "./engine.mjs"
 import { sha256 } from "./cache.mjs"
 import { adapter } from "./prompts.mjs"
-import { compare, compareStates, states, vectors, properties } from "./checks.mjs"
+import { stateSuite, runStateSuite } from "./suite.mjs"
+import { compare, vectors, properties } from "./checks.mjs"
 
 export function execute(cwd, [command, ...args], input = "") {
   return new Promise((ok, fail) => {
@@ -23,7 +24,7 @@ export function execute(cwd, [command, ...args], input = "") {
       GOPROXY: "off",
       CARGO_NET_OFFLINE: "true",
       // Cargo commonly resolves through a rustup shim. Keep build HOME and Cargo state isolated.
-      ...(command === "cargo" ? { RUSTUP_HOME: process.env.RUSTUP_HOME ?? join(homedir(), ".rustup") } : {}),
+      ...(["cargo", "rustc"].includes(command) ? { RUSTUP_HOME: process.env.RUSTUP_HOME ?? join(homedir(), ".rustup") } : {}),
     }
     const p = execFile(
       command,
@@ -72,7 +73,7 @@ export async function verify(product, report, flags = {}) {
   }
   audit()
   const complete = product.scope === "complete"
-  const stateCases = complete ? states(product, flags) : null
+  const suite = complete ? stateSuite(product, flags) : null
   const checks = {},
     timings = {},
     caseRows = properties(product)
@@ -104,8 +105,7 @@ export async function verify(product, report, flags = {}) {
       return "command passed"
     }
     jobs.state = async () => {
-      compareStates(stateCases, await execute(cwd, commands.state, lines(stateCases)))
-      return stateCases.length
+      return runStateSuite(suite, (input) => execute(cwd, commands.state, input))
     }
   } else
     jobs.vectors = async () => {
@@ -153,6 +153,13 @@ export async function verify(product, report, flags = {}) {
     await Effect.runPromise(plan.flow.execute({}, { executionId }).pipe(Effect.provide(runtime)))
     assert.deepEqual(Object.keys(checks).sort(), Object.keys(jobs).sort())
     audit()
+    // CLI start includes module loading, Smithers replay, fixture indexing and every check.
+    result.totalMs = performance.now() - (flags.startMs ?? start)
+    if (flags["max-ms"] !== undefined) {
+      result.maxMs = Number(flags["max-ms"])
+      assert(Number.isSafeInteger(result.maxMs) && result.maxMs > 0, "Use a positive --max-ms")
+      assert(result.totalMs < result.maxMs, "Build and CI exceeded the time budget")
+    }
     result.passed = true
     return result
   } finally {

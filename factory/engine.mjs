@@ -61,6 +61,13 @@ export async function previewSteps({ product, seedDir, expectedSeedDigest, autho
   const { steps } = planFor(product)
   const loaded = readSeedManifest(seedDir)
   assert.equal(loaded?.digest ?? null, expectedSeedDigest)
+  return previewWithInputs(product, author, steps, (key) => {
+    const entry = loaded?.manifest.entries[key]
+    if (entry) return { entry, blobs: verifySeedEntry(entry, seedDir).blobs }
+  })
+}
+
+async function previewWithInputs(product, author, steps, lookup) {
   const inputs = new Map(),
     rows = []
   for (const step of steps) {
@@ -78,10 +85,11 @@ export async function previewSteps({ product, seedDir, expectedSeedDigest, autho
         Effect.provide(Digest.layerWebCrypto),
       ),
     )
-    const entry = loaded?.manifest.entries[stepKey]
+    const hit = lookup(stepKey)
+    const entry = hit?.entry
     let content
     if (entry) {
-      const { blobs } = verifySeedEntry(entry, seedDir)
+      const { blobs } = hit
       assert.equal(entry.stepKey, stepKey)
       assert.equal(entry.action, step.actionName)
       assert.equal(entry.outputs[0].path, step.path)
@@ -134,22 +142,15 @@ export async function runFactory({
   try {
     // Hydrate portable seed records into @smthrs/step-cache CacheStore + @smthrs/artifacts ArtifactStore.
     // Offline replay knows exactly which verified records are reachable. Skip unrelated SQL writes.
-    const selected =
+    const select =
       mode === "replay"
-        ? new Set(
-            (
-              await previewSteps({
-                product,
-                seedDir,
-                expectedSeedDigest,
-                author,
-              })
-            )
-              .filter((row) => row.status === "reuse")
-              .map((row) => row.stepKey),
-          )
+        ? async (lookup) => {
+            const rows = await previewWithInputs(product, author, plan.steps, lookup)
+            return new Set(rows.filter((row) => row.status === "reuse").map((row) => row.stepKey))
+          }
         : null
-    const hydrated = await storeRuntime.runPromise(hydrateSeed(seedDir, expectedSeedDigest, selected))
+    const hydrated = await storeRuntime.runPromise(hydrateSeed(seedDir, expectedSeedDigest, select))
+    const restoreMs = performance.now() - startMs
 
     // Bind every declared Smithers Action in Guillotine.vibe to its sealed cache-aware implementation.
     const actionLayers = plan.steps.map((step) => {
@@ -429,6 +430,7 @@ export async function runFactory({
       workDir,
       seedDir: seedDir ? resolve(seedDir) : null,
       writeSeedDir: writeSeedDir ? resolve(writeSeedDir) : null,
+      restoreMs,
       hydratedSeedEntries: hydrated.loaded,
       hydratedManifestSha256: hydrated.manifestSha256,
       hits: hitCount,

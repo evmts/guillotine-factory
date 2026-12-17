@@ -15,9 +15,11 @@ import {
   verifySeedDir,
 } from "../factory/cache.mjs"
 import { compare, compareStates, states, properties } from "../factory/checks.mjs"
+import { inspectInventory, stateSuite, runStateSuite } from "../factory/suite.mjs"
 import { verify, execute } from "../factory/ci.mjs"
 import mini from "../products/mini.json" with { type: "json" }
 import full from "../products/guillotine.json" with { type: "json" }
+import stateProfile from "../products/rust-state.json" with { type: "json" }
 import direct from "../products/mini-full.json" with { type: "json" }
 
 const seedDir = "records",
@@ -174,49 +176,61 @@ test("ten actual kernels compile and agree including gas, traces, jumps, page cr
   const root = scratch(t),
     keys = new Set()
   let reference
+  const variants = []
   for (const architecture of ["mini", "guillotine"])
     for (const language of ["javascript", "python", "rust"])
       for (const paged of language === "rust" ? [false] : [false, true]) {
         const product = { ...mini, language, architecture, choices: paged ? { memory: "paged" } : {} }
         const name = [architecture, language, paged ? "pages" : "linear"].join("-")
-        const run = await runFactory({ ...settings, product, outDir: join(root, name) })
-        assert.equal(run.hits, 25)
-        assert.equal(run.journaledEvidenceCount, 25)
-        run.steps.forEach((s) => keys.add(s.stepKey))
-        const ci = await verify(product, run)
-        assert(ci.passed && ci.checks.properties >= 298 && ci.checks.vectors >= 32)
-        const rows = properties(product)
-        const results = compare(
-          rows,
-          await execute(
-            run.workDir,
-            adapter(language).run,
-            rows.map((x) => JSON.stringify(x.input) + "\n").join(""),
-          ),
-        )
-        reference ??= results
-        assert.deepEqual(results, reference)
-        t.diagnostic(
-          name + " replay " + Math.round(run.elapsedMs) + "ms checks " + Math.round(ci.elapsedMs) + "ms",
-        )
-        if (name === "mini-rust-linear") {
-          // Even with parallel authorship a mismatched port must be caught at the join.
-          const path = join(run.workDir, "src/dispatch.rs")
-          writeFileSync(path, readFileSync(path, "utf8").replace("pub fn run(", "pub fn different("))
-          await assert.rejects(execute(run.workDir, adapter(language).compile), /cargo failed/)
-        }
-        if (name === "mini-javascript-linear") {
-          const mutated = join(run.workDir, "src/arithmetic.mjs")
-          writeFileSync(mutated, readFileSync(mutated, "utf8").replace("v = a+b", "v = a-b"))
-          await assert.rejects(verify(product, run), /Changed input/)
-          const output = await execute(
-            run.workDir,
-            adapter(language).run,
-            rows.map((x) => JSON.stringify(x.input) + "\n").join(""),
-          )
-          assert.throws(() => compare(rows, output), /stack/)
-        }
+        variants.push({ product, name })
       }
+  // Distinct stores, directories and compilers. Bound concurrent child processes on small runners.
+  const queue = [...variants]
+  async function worker() {
+    while (queue.length) {
+      const { product, name } = queue.shift()
+      const { language } = product
+      const run = await runFactory({ ...settings, product, outDir: join(root, name) })
+      assert.equal(run.hits, 25)
+      assert.equal(run.journaledEvidenceCount, 25)
+      run.steps.forEach((s) => keys.add(s.stepKey))
+      const ci = await verify(product, run)
+      assert(ci.passed && ci.checks.properties >= 298 && ci.checks.vectors >= 32)
+      const rows = properties(product)
+      const results = compare(
+        rows,
+        await execute(
+          run.workDir,
+          adapter(language).run,
+          rows.map((x) => JSON.stringify(x.input) + "\n").join(""),
+        ),
+      )
+      reference ??= results
+      assert.deepEqual(results, reference)
+      t.diagnostic(
+        name + " replay " + Math.round(run.elapsedMs) + "ms checks " + Math.round(ci.elapsedMs) + "ms",
+      )
+      if (name === "mini-rust-linear") {
+        // Even with parallel authorship a mismatched port must be caught at the join.
+        const path = join(run.workDir, "src/dispatch.rs")
+        writeFileSync(path, readFileSync(path, "utf8").replace("pub fn run(", "pub fn different("))
+        await assert.rejects(execute(run.workDir, adapter(language).compile), /cargo failed/)
+      }
+      if (name === "mini-javascript-linear") {
+        const mutated = join(run.workDir, "src/arithmetic.mjs")
+        writeFileSync(mutated, readFileSync(mutated, "utf8").replace("v = a+b", "v = a-b"))
+        await assert.rejects(verify(product, run), /Changed input/)
+        const output = await execute(
+          run.workDir,
+          adapter(language).run,
+          rows.map((x) => JSON.stringify(x.input) + "\n").join(""),
+        )
+        assert.throws(() => compare(rows, output), /stack/)
+      }
+    }
+  }
+  const results = await Promise.allSettled([worker(), worker(), worker()])
+  for (const r of results) if (r.status === "rejected") throw r.reason
   assert.deepEqual(keys, new Set(Object.keys(readSeedManifest(seedDir).manifest.entries)))
 })
 
@@ -249,7 +263,7 @@ test("Rust packets are available together, with only the shared contract as sour
   )
   assert.equal(change.at(-1).status, "reuse")
   assert.equal(change.at(-1).stepKey, before.at(-1).stepKey)
-  const complete = makeSteps({ ...full, language: "rust" })
+  const complete = makeSteps(full)
   assert.equal(complete.find((s) => s.id === "contracts").fixed, undefined)
   assert(complete.at(-1).dependsOn.includes("dispatch"))
 })
@@ -315,4 +329,104 @@ test("a late conflicting cache result rolls back the entire incoming batch", asy
   } finally {
     await rt.dispose()
   }
+})
+
+test("complete Rust contracts compile and expose every test lane without source dependencies", async (t) => {
+  const root = scratch(t)
+  for (const [product, count] of [
+    [stateProfile, 23],
+    [{ ...full, language: "rust" }, 34],
+    [{ ...direct, language: "rust" }, 28],
+  ]) {
+    const steps = planFor(product).steps
+    const rows = await previewSteps({
+      product,
+      seedDir: join(root, "no-seed"),
+      expectedSeedDigest: null,
+      author: settings.author,
+    })
+    assert.equal(rows.filter((x) => x.status === "author").length, count)
+    assert.equal(rows.filter((x) => x.status === "pending").length, count)
+    const header = steps.find((s) => s.id === "contracts").fixed
+    for (const row of rows.filter((r) => r.status === "author")) {
+      assert(row.id.endsWith("-test"))
+      const id = row.id.slice(0, -5)
+      if (id !== "integration") assert(header.includes("pub " + id + ":"))
+      assert.deepEqual(steps.find((s) => s.id === id).dependsOn, ["contracts", id + "-doc", id + "-test"])
+      assert.deepEqual(row.reads, ["src/contracts.rs", "docs/" + id + ".md"])
+    }
+  }
+  const steps = makeSteps(stateProfile)
+  for (const id of ["contracts-test", "contracts"]) {
+    const step = steps.find((s) => s.id === id)
+    mkdirSync(join(root, step.path.split("/")[0]), { recursive: true })
+    writeFileSync(join(root, step.path), step.fixed)
+  }
+  await execute(root, ["rustc", "--edition=2021", "--test", "tests/test_contracts.rs", "-o", "ports"])
+  assert.match(await execute(root, ["./ports"]), /2 passed/)
+})
+
+test("state batches cover exact directory contents, overlap and reject omissions", async (t) => {
+  const root = scratch(t)
+  const hash = "0x" + "21".repeat(32),
+    logs = "0x" + "4e".repeat(32)
+  const fixture = (fork, n) =>
+    JSON.stringify({
+      a: {
+        env: {},
+        pre: {},
+        transaction: {},
+        post: {
+          [fork]: Array.from({ length: n }, (_, data) => ({
+            hash,
+            logs,
+            indexes: { gas: 0, value: 0, data },
+          })),
+        },
+      },
+    })
+  writeFileSync(join(root, "a.json"), fixture("TangerineWhistle", 251))
+  writeFileSync(join(root, "b.json"), fixture("SpuriousDragon", 262))
+  const index = inspectInventory(root)
+  assert.equal(index.count, 513)
+  const flags = { fixtures: root, digest: index.digest, "state-jobs": 2, "expect-cases": index.count }
+  const suite = stateSuite(stateProfile, flags)
+  let active = 0,
+    peak = 0
+  // A protocol double tests only scheduling and rejection. It is never scored as execution.
+  const probe = async (input) => {
+    assert(!input.includes(hash) && !input.includes(logs))
+    peak = Math.max(peak, ++active)
+    await new Promise((resolve) => setImmediate(resolve))
+    active--
+    return input
+      .trim()
+      .split("\n")
+      .map(() => JSON.stringify({ stateRoot: hash, logsHash: logs, exception: null }))
+      .join("\n")
+  }
+  const stats = await runStateSuite(suite, probe)
+  assert.equal(peak, 2)
+  assert.equal(stats.batches, 3)
+  assert.deepEqual(stats.byFork, index.byFork)
+  await assert.rejects(
+    runStateSuite(suite, async () => ""),
+    /state results/,
+  )
+  await assert.rejects(runStateSuite({ ...suite, expected: 514 }, probe), /case count/)
+  assert.throws(() => stateSuite(stateProfile, { ...flags, "expect-cases": undefined }), /case count/)
+  assert.throws(() => stateSuite(mini, flags), /complete product/)
+  writeFileSync(join(root, "b.json"), fixture("Amsterdam", 262))
+  assert.throws(() => stateSuite(stateProfile, flags), /inventory mismatch/)
+  await assert.rejects(runStateSuite(suite, probe), /digest mismatch/)
+  const latest = stateSuite(stateProfile, { ...flags, digest: inspectInventory(root).digest })
+  await assert.rejects(runStateSuite(latest, probe), /Unsupported fixture fork/)
+})
+
+test("a missed CI deadline leaves a failed report after all checks", async (t) => {
+  const outDir = scratch(t)
+  const run = await runFactory({ ...settings, product: mini, outDir })
+  await assert.rejects(verify(mini, run, { startMs: 0, "max-ms": 1 }), /exceeded the time budget/)
+  const ci = JSON.parse(readFileSync(join(outDir, "ci-report.json")))
+  assert(!ci.passed && ci.totalMs >= ci.maxMs && ci.checks.properties >= 298)
 })

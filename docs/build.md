@@ -40,7 +40,7 @@ node factory.mjs plan --cold --language rust --packets .vibe/rust-requests
 
 The graph renders 18 local files including the contract and executable vectors. Once a module has its contract, document and vectors, it can start immediately. CLI integration only needs the stable signatures. The flow joins at compilation. A changed handler that violates a signature fails the build. A change to the shared source invalidates all seven consumers. To change just one implementation, put a decision in that lane, for example `--language rust --choice arithmetic=limbs`.
 
-In the local CLI author mode, fixed-contract kernels default to seven concurrent calls. Use `--jobs` to lower this. Other profiles default to four. The total call ceiling still comes from `--limit`. Interactive agents can answer the ready packets in any order. A complete profile still generates the broader host API before its consumers and integrates against their source.
+In the local CLI author mode, fixed-contract kernels default to seven concurrent calls. Use `--jobs` to lower this. Other profiles default to four. The total call ceiling still comes from `--limit`. Interactive agents can answer the ready packets in any order. Complete profiles without predeclared ports still generate the host API before its consumers and integrate against their source.
 
 To opt another kernel adapter in, set `"kernelContract":true` in its configuration and add prompts/ports/LANGUAGE.md. The first fenced source block is the authoritative contracts module. Include all handler, dispatch and CLI conventions inside that block. Ensure its language can compile each consumer independently of peer implementations. Keep the fallback when these interfaces cannot be fixed. Add a compile failure control and a cross-language differential test before trusting the port.
 
@@ -71,6 +71,8 @@ For a trusted local author executable use `node factory.mjs record --agent /abso
 ```sh
 node factory.mjs plan --product products/guillotine.json
 node factory.mjs plan --product products/mini-full.json
+node factory.mjs plan --product products/rust-state.json --cold
+node factory.mjs plan --product products/guillotine.json --language rust --cold
 ```
 
 Use the same packet loop. Complete builds generate unit tests as source before writing each implementation. Keep the shared contract small enough to let each feature compile against its ports. Integration consumes each implementation and the fork table. Run CI only after reviewing all generated files. Supply a trusted Ethereum GeneralStateTests JSON file and an independently pinned SHA-256 digest.
@@ -80,3 +82,40 @@ node factory.mjs ci --product products/guillotine.json --records .vibe/variant/r
 ```
 
 The [complete protocol](../prompts/design/complete.md) specifies state requests. Use public fixture accounts only. The runner sends env, pre, config, transaction, indexes and fork. It withholds expected post-state, compares state root, logs hash and exception, and rejects unsupported forks, empty suites or missing results. See an [official example](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/packages/testing/src/execution_testing/specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json). A passing file proves only the submitted cases. Full fork coverage, blockchain tests, fuzzing, security review and performance qualification are separate work. No complete-profile binaries or passing full-suite results are distributed here.
+
+## Ten-minute benchmark
+
+[Guillotine's ReleaseFast job with fusion disabled](https://github.com/evmts/guillotine/actions/runs/49971085343/job/154029238050) took 316 seconds in the official state-test step. That job started from existing Zig source with [pinned fixtures](https://github.com/evmts/guillotine/blob/bca6022b68430c50177df346286a5ad6cf8e9655/scripts/fetch-eest-fixtures.sh) already available. It passed 66,652 Frontier through Osaka cases and skipped 16,907 Amsterdam cases. That is a scoped upstream reference measurement. The factory has no complete-profile passing result. The [Ethereum release](https://github.com/ethereum/execution-specs/releases/tag/tests@v21.0.3) contains more than that state-test subset. Never report only the supported subset as all Ethereum tests.
+
+### Minimize the work before compilation
+
+Choose [rust-state](../products/rust-state.json) for the complete direct interpreter and core state transition without optional JIT, fusion, network, rollup, proof or developer tooling. The same [Rust interface](../prompts/ports/rust-complete.md) also works as the starting contract for the larger profiles. The contract and two independent boundary tests are rendered deterministically. The Rust compiler checks the contract in factory CI. Production cryptographic providers, transaction processing and opcode implementations still need to be authored, integrated and verified. The current Rust adapter assumes an offline dependency-free build. Review, pin and provision any required audited cryptographic dependencies before targeting full conformance.
+
+| Rust product | Initial test requests | Implementation requests | Total author calls without reuse |
+| --- | ---: | ---: | ---: |
+| rust-state | 23 | 23 | 46 |
+| mini-full with Rust | 28 | 28 | 56 |
+| guillotine with Rust | 34 | 34 | 68 |
+
+Every module uses the shared interface. Independent integration authors wire the declared ports. Each module's implementation starts when its own tests finish and an author slot is free. Keep the default of four slots or supply `--jobs N` up to 36 when your provider and budget permit. The call limit is independent. No automatic retries or provider calls occur on replay.
+
+For twenty-three slots, the dependency minimum is two sequential author stages. That is a lower bound. To fit a hypothetical 316-second build and state run inside 600 seconds, every other step together would have to take less than 284 seconds. Provider queues, long outputs, compilation errors, repairs and fresh setup can consume that allowance quickly. An upstream duration cannot predict the generated program's runtime.
+
+### Run a pinned state suite
+
+1. Obtain the official archive independently and verify it against its published digest. For tests@v21.0.3 the fixtures.tar.gz SHA-256 is `46bd48fb71a23da084218fe856fe442ab0c8d00c85c1c1aead0d2a965804fd24`. Use a trusted extracted state_tests directory containing only JSON fixtures. Keep the original archive outside the generated workspace.
+2. Run `node factory.mjs inventory --fixtures PATH` on that trusted tree. Inspect fork counts. Record the scope, count and digest separately. The directory digest covers relative paths and each file's SHA-256 in sorted traversal order. A single file keeps its raw SHA-256. Do not compute a new expected digest from an untrusted candidate at test time.
+3. After authoring and review, supply the pinned values. The example assumes an isolated runner with reviewed records and environment variables set to the trusted fixture values.
+
+```sh
+node factory.mjs ci --product products/rust-state.json \
+  --records .vibe/variant/records --reviewed \
+  --fixtures "$STATE_TESTS" --digest "$SUITE_DIGEST" --expect-cases "$CASE_COUNT" \
+  --state-jobs 4 --max-ms 600000
+```
+
+The directory path requires an exact case count. A changed file, unsupported fork, wrong result count, bad state root, logs hash or exception fails CI. The Osaka profile will reject an unfiltered suite containing Amsterdam cases. Report a separately pinned subset with its precise exclusions. The state adapter does not implement blockchain, transaction-only or engine API test formats.
+
+Workers pull batches as slots free up. Each batch contains up to 256 cases or about 8 MiB of request data. A larger single case travels alone. Each worker launches the adapter once per batch. The limit is 32 workers. Memory scales with the largest parsed fixture file and in-flight batches. The runner reports totals by fork, throughput, build execution ID, fixture digest and time in ci-report.json.
+
+`--max-ms` is a pass/fail threshold checked after execution. It measures the CI process including module loading, replay, fixture inventory, compilation and all checks. It does not terminate long-running jobs, include dependency installation, fetch fixtures or time earlier authoring. For a cold end-to-end claim start a separate wall clock before generating the first file and stop after the final passing CI result. Include repairs, review time and any setup in scope. Publish the exact commit, hardware, author concurrency, model, fork scope, failures, skipped cases and reuse counts.

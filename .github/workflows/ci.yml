@@ -19,4 +19,5 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run compile
       - run: bun run test
-      - run: node factory.mjs ci --language python --architecture guillotine --choice memory=paged --disable 3855
+      - run: node factory.mjs ci --language python --architecture guillotine --choice memory=paged --disable 3855 --max-ms 600000
+      - run: node factory.mjs ci --language rust --max-ms 600000

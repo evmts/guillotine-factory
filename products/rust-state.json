@@ -1,0 +1,9 @@
+{
+  "architecture": "mini",
+  "scope": "complete",
+  "language": "rust",
+  "fork": "osaka",
+  "enable": [],
+  "disable": [],
+  "options": []
+}

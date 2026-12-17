@@ -97,7 +97,17 @@ export function makeSteps(p) {
   const profile = rules(p),
     { extension: ext, brief, kernelContract } = adapter(p.language)
   const full = p.scope === "complete"
-  let ports
+  let ports, portTests, conventions
+  const published = "ports/" + p.language + "-complete.md"
+  if (full && existsSync(join("prompts", published))) {
+    const [spec, code] = text(published).split("## Interface")
+    const [intro, tests] = spec.split("## Tests first")
+    const block = (value) => value?.match(/```[a-z0-9_]+\n([\s\S]+?)\n```/)?.[1]
+    ports = block(code)
+    portTests = block(tests)
+    conventions = intro.trim()
+    assert(ports?.trim() && portTests?.trim(), "Expected contract and executable test blocks in " + published)
+  }
   if (!full && kernelContract === true) {
     const source = text("ports/" + p.language + ".md")
     ports = source.match(/```[a-z0-9_]+\n([\s\S]+?)\n```/)?.[1]
@@ -164,6 +174,20 @@ export function makeSteps(p) {
         .filter(Boolean)
         .join("\n\n") + "\n"
     const shared = api ? [] : ["contracts"]
+    const wiring =
+      full && ports && !api
+        ? [
+            conventions,
+            end
+              ? "Selected modules: " +
+                lanes.join(", ") +
+                ". Read runtime rules and select requested fork. Declare mod and wire each selected field at compile time."
+              : "Own the " +
+                id +
+                " field. Export exactly that function. Inject all other behavior through contracts. No peer dependencies.",
+            'Rust test targets use #[path = "../src/contracts.rs"] mod contracts; and the same pattern for the unit under test. Test the CLI via CARGO_BIN_EXE_vm. Never bypass signature checks.',
+          ].join("\n")
+        : ""
     const spec = file.split("## Tests first")[1]
     assert(spec, "Missing tests section for " + id)
     const [test, code] = spec.split("## Implementation")
@@ -185,11 +209,14 @@ export function makeSteps(p) {
       full
         ? [
             brief,
+            wiring,
             "Independently write executable tests before implementation. Only use contracts and injected fakes. Cover failure paths and activation edges.",
             test,
-          ].join("\n\n")
+          ]
+            .filter(Boolean)
+            .join("\n\n")
         : "Render the reviewed executable vectors.",
-      full ? undefined : JSON.stringify(fence(file), null, 2) + "\n",
+      full ? (api && portTests ? portTests + "\n" : undefined) : JSON.stringify(fence(file), null, 2) + "\n",
       full,
     )
     add(
@@ -200,6 +227,7 @@ export function makeSteps(p) {
         brief,
         design,
         code?.trim(),
+        wiring,
         ports && !api
           ? "Use exactly the public signatures in contracts. " +
             (end
@@ -250,7 +278,7 @@ export const identityOf = (step, author) =>
 
 export function authorSettings({ model = "codex-session", agent, answers, limit = 0, jobs = 4 }) {
   assert(typeof model === "string" && model.trim().length > 0)
-  assert(Number.isSafeInteger(jobs) && jobs >= 1 && jobs <= 32)
+  assert(Number.isSafeInteger(jobs) && jobs >= 1 && jobs <= 36)
   const executable = agent ? resolve(agent) : null
   if (executable)
     assert(

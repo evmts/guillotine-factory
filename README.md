@@ -50,6 +50,12 @@ The first command replays verified records and compiles a fresh release binary. 
 
 **Requires generation** — The complete [Guillotine](https://github.com/evmts/guillotine) and [Guillotine Mini](https://github.com/evmts/guillotine-mini) designs have 106 and 88 planned actions. Run `node factory.mjs plan --product products/guillotine.json` to inspect the graph. These plans require an author, a working target toolchain and [Ethereum execution fixtures](https://github.com/ethereum/execution-specs) for state checks. The recorded kernels omit transactions, calls, persistent state and block execution. They are experimental interpreters with no mainnet conformance claim.
 
+## Can it pass Ethereum state tests in ten minutes?
+
+That is a target. The recorded kernels cannot execute state tests. For a focused generation plan, run `node factory.mjs plan --product products/rust-state.json --cold`. The [shared Rust interfaces](prompts/ports/rust-complete.md) expose 23 independent test requests, each followed by its implementation. The full Rust plan exposes 34 pairs. Both still require real authoring and conformance work.
+
+The [ten-minute benchmark](docs/build.md#ten-minute-benchmark) pins inputs, checks case counts, runs state batches in parallel and rejects a missed deadline. A kernel pass, a partial fixture set and a full Ethereum conformance result are separate claims.
+
 ## How reuse works
 
 The [VibeLang flow](Guillotine.vibe) establishes a shared contract, then runs independent feature lanes in parallel. Each lane writes documentation, tests and implementation in that order. Adapters with a fixed interface can author integration alongside handlers. Other targets still use the finished source to generate integration. CI compiles the actual assembled files before running independent checks.

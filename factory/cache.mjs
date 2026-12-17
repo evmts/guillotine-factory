@@ -289,6 +289,7 @@ export const hydrateSeed = (seedDir, expectedDigest = null, selected = null) =>
     const writer = yield* DurableWriter.DurableWriter
     const rows = []
     const contents = new Map()
+    const entries = new Map()
     // Verify everything before writing. Identical content across recipes is stored once.
     for (const [key, entry] of Object.entries(loaded.manifest.entries)) {
       if (key !== entry.stepKey) {
@@ -298,7 +299,18 @@ export const hydrateSeed = (seedDir, expectedDigest = null, selected = null) =>
         try: () => verifySeedEntry(entry, seedDir),
         catch: (e) => Error("Seed verification failed: " + (e?.message ?? String(e))),
       })
-      if (selected && !selected.has(key)) continue
+      entries.set(key, { entry, verified, blobs })
+    }
+    // Select with the exact verified bytes so planning and restore share one manifest snapshot.
+    const wanted =
+      typeof selected === "function"
+        ? yield* Effect.tryPromise({
+            try: () => selected((key) => entries.get(key)),
+            catch: (e) => e,
+          })
+        : selected
+    for (const [key, { entry, verified, blobs }] of entries) {
+      if (wanted && !wanted.has(key)) continue
       for (const [digest, bytes] of blobs) contents.set(digest, bytes)
       rows.push({
         keyDigest: key,
