@@ -1,0 +1,21 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/forks.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::forks as run;
+#[test]
+fn fork_activation_and_costs() {
+    for (before, after, eip, op, gas) in [
+        (Fork::Byzantium, Fork::Constantinople, 145, 0x1b, 3),
+        (Fork::Paris, Fork::Shanghai, 3855, 0x5f, 2),
+        (Fork::Shanghai, Fork::Cancun, 5656, 0x5e, 3),
+        (Fork::Shanghai, Fork::Cancun, 1153, 0x5c, 100),
+        (Fork::Prague, Fork::Osaka, 7939, 0x1e, 5),
+    ] {
+        assert_eq!(run(before, &Default::default(), op), None);
+        assert_eq!(run(after, &[eip].into(), op), Some(gas));
+    }
+    assert_eq!(run(Fork::Osaka, &Default::default(), 0xfe), None);
+    assert_eq!(run(Fork::Frontier, &Default::default(), 0x01), Some(3));
+}

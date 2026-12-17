@@ -1,0 +1,35 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/bits.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::bits as run;
+#[test]
+fn signed_comparison_byte_shift_and_clz() {
+    let mut p = ports();
+    p.forks = |_, _, op| Some(if op == 0x1e { 5 } else { 3 });
+    let mut h = host(&p);
+    let max = [u64::MAX; 4];
+    let high = [0, 0, 0, 1 << 63];
+    let z = word(0);
+    for (op, stack, want) in [
+        (0x12, vec![word(1), max], word(1)),
+        (0x10, vec![word(1), max], z),
+        (0x1a, vec![high, z], word(128)),
+        (0x1a, vec![word(42), word(31)], word(42)),
+        (0x1a, vec![max, word(32)], z),
+        (0x1b, vec![word(1), word(255)], high),
+        (0x1b, vec![max, word(256)], z),
+        (0x1c, vec![high, word(255)], word(1)),
+        (0x1c, vec![max, max], z),
+        (0x1d, vec![high, max], max),
+        (0x1d, vec![high, z], high),
+        (0x1e, vec![z], word(256)),
+        (0x1e, vec![word(1)], word(255)),
+        (0x1e, vec![high], z),
+    ] {
+        let mut f = frame(if op == 0x1e { 5 } else { 3 }, stack);
+        run(&mut h, &mut f, op, z).unwrap();
+        assert_eq!((f.stack, f.gas), (vec![want], 0));
+    }
+}

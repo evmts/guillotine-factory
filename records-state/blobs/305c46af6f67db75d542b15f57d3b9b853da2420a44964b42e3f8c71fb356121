@@ -1,0 +1,36 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/context.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::context as run;
+#[test]
+fn historic_hash_window_and_calldata_padding() {
+    let mut p = isolated();
+    p.forks = |_, _, op| Some(if op == 0x40 { 20 } else { 3 });
+    let mut h = host(&p);
+    h.env.number = 300;
+    for height in [300, 299, 44, 43] {
+        h.env.block_hashes.insert(height, [1; 32]);
+        let mut f = frame(20, vec![word(height)]);
+        run(&mut h, &mut f, 0x40, word(0)).unwrap();
+        assert_eq!(
+            f.stack,
+            [if [299, 44].contains(&height) {
+                [0x0101010101010101; 4]
+            } else {
+                word(0)
+            }]
+        );
+    }
+    let mut f = frame(30, vec![[u64::MAX; 4]]);
+    f.data = vec![0x12, 0x34];
+    run(&mut h, &mut f, 0x35, word(0)).unwrap();
+    assert_eq!(f.stack, [word(0)]);
+    f.stack = vec![word(1)];
+    run(&mut h, &mut f, 0x35, word(0)).unwrap();
+    assert_eq!(f.stack, [[0, 0, 0, 0x3400000000000000]]);
+    f.stack = vec![word(3), word(1), word(0)];
+    run(&mut h, &mut f, 0x37, word(0)).unwrap();
+    assert_eq!(f.memory[..3], [0x34, 0, 0]);
+}

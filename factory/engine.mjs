@@ -27,11 +27,17 @@ import {
   verifyCacheHit,
   verifySeedEntry,
 } from "./cache.mjs"
-import { buildStepPrompt, makeSteps, identityOf, produce } from "./prompts.mjs"
+import { authorSettings, buildStepPrompt, makeSteps, identityOf, produce } from "./prompts.mjs"
 import { assertDisjoint } from "../dist/agent/AgentFiles.js"
 
-export function planFor(product, author = false) {
-  const steps = makeSteps(product)
+export function planFor(product, author = false, testsOnly = false) {
+  const all = makeSteps(product)
+  if (testsOnly) assert(product.scope === "complete", "Use a complete profile to prepare tests")
+  const steps = testsOnly
+    ? all.filter(
+        (s) => s.id === "contracts" || s.id === "rules" || s.id.endsWith("-doc") || s.id.endsWith("-test"),
+      )
+    : all
   const plan = buildFactory(steps, author)
   assertDisjoint(steps.map((s) => ({ ...s, action: plan.actions[s.id] })))
   const graph = Graph.build(plan.flow, { callbackIdentity: "stable" })
@@ -54,6 +60,31 @@ function writeCleanFile(workDir, relPath, bytes) {
   const fullPath = join(workDir, relPath)
   mkdirSync(dirname(fullPath), { recursive: true, mode: 0o700 })
   writeFileSync(fullPath, bytes, { flag: "wx", mode: 0o600 })
+}
+
+// Reviewed Rust tests are independently authored. Retain the original test
+// author's identity on a verified hit, even when another model writes the VM.
+// A changed test brief or contract must use the actual configured author.
+async function resolveKey(product, step, author, upstreamFiles, request, hasRecord) {
+  const identity = identityOf(step, author)
+  const keyFor = (providerIdentity) =>
+    Effect.runPromise(
+      computeStepKey({ step, product, upstreamFiles, providerIdentity, ...request }).pipe(
+        Effect.provide(Digest.layerWebCrypto),
+      ),
+    )
+  if (
+    product.scope === "complete" &&
+    product.language === "rust" &&
+    step.fixed === undefined &&
+    step.id.endsWith("-test") &&
+    (identity.provider !== "interactive" || identity.model !== "codex-session" || identity.tools.length)
+  ) {
+    const original = authorSettings({}).identity
+    const pinned = await keyFor(original)
+    if (hasRecord(pinned)) return { identity: original, stepKey: pinned }
+  }
+  return { identity, stepKey: await keyFor(identity) }
 }
 
 // Render requests only once every input is available. A future step never gets a speculative hit.
@@ -79,11 +110,8 @@ async function previewWithInputs(product, author, steps, lookup) {
     }
     const upstreamFiles = step.reads.map((f) => inputs.get(f))
     const request = buildStepPrompt(product, step, upstreamFiles)
-    const providerIdentity = identityOf(step, author)
-    const stepKey = await Effect.runPromise(
-      computeStepKey({ step, product, upstreamFiles, providerIdentity, ...request }).pipe(
-        Effect.provide(Digest.layerWebCrypto),
-      ),
+    const { stepKey } = await resolveKey(product, step, author, upstreamFiles, request, (key) =>
+      Boolean(lookup(key)),
     )
     const hit = lookup(stepKey)
     const entry = hit?.entry
@@ -126,15 +154,28 @@ export async function runFactory({
   writeSeedDir,
   author,
   onStep,
+  persistArtifacts = false,
+  testsOnly = false,
 }) {
   const runRoot = resolve(outDir)
   mkdirSync(runRoot, { recursive: true, mode: 0o700 })
   const workDir = join(runRoot, "workspace")
   mkdirSync(workDir, { mode: 0o700 })
-  const plan = planFor(product, Boolean(author?.executable))
+  const plan = planFor(product, Boolean(author?.executable), testsOnly)
   const provider = { identity: author.identity, generate: (request) => produce(request, author) }
   const executionId = `guillotine-${product.language}-${randomUUID()}`
-  const storeRuntime = ManagedRuntime.make(openStoreLayer(join(runRoot, "store")))
+  // The immutable record set already persists verified replay bytes. Only the
+  // second copy is ephemeral. New recordings always use the durable store.
+  const memoryArtifacts = mode === "replay" && !persistArtifacts
+  const storeRuntime = ManagedRuntime.make(openStoreLayer(join(runRoot, "store"), memoryArtifacts))
+  // Record mode also reads immutable seed bytes from memory. Only those
+  // operations get the override, so new agent outputs still go to disk.
+  const seedMemory =
+    mode === "record" && writeSeedDir && !persistArtifacts ? ArtifactStore.makeMemory() : null
+  const readSeed = (op) =>
+    storeRuntime.runPromise(
+      seedMemory ? Effect.provideService(op, ArtifactStore.ArtifactStore, seedMemory) : op,
+    )
   const startMs = performance.now()
   const stepReports = new Map()
   const misses = []
@@ -149,7 +190,7 @@ export async function runFactory({
             return new Set(rows.filter((row) => row.status === "reuse").map((row) => row.stepKey))
           }
         : null
-    const hydrated = await storeRuntime.runPromise(hydrateSeed(seedDir, expectedSeedDigest, select))
+    const hydrated = await readSeed(hydrateSeed(seedDir, expectedSeedDigest, select))
     const restoreMs = performance.now() - startMs
 
     // Bind every declared Smithers Action in Guillotine.vibe to its sealed cache-aware implementation.
@@ -159,7 +200,6 @@ export async function runFactory({
         () =>
           Effect.tryPromise({
             try: async () => {
-              const identity = identityOf(step, author)
               const stepStart = performance.now()
               // 1. Read ONLY declared upstream artifacts from clean workDir.
               const upstreamFiles = step.reads.map((relPath) => {
@@ -176,17 +216,13 @@ export async function runFactory({
               const { specSlice, system, prompt, task } = buildStepPrompt(product, step, upstreamFiles)
 
               // 3. Compute exact @smthrs/plan StepKey.content key.
-              const stepKey = await storeRuntime.runPromise(
-                computeStepKey({
-                  step,
-                  product,
-                  prompt,
-                  system,
-                  task,
-                  specSlice,
-                  upstreamFiles,
-                  providerIdentity: identity,
-                }),
+              const { identity, stepKey } = await resolveKey(
+                product,
+                step,
+                author,
+                upstreamFiles,
+                { prompt, system, task, specSlice },
+                (key) => hydrated.provenanceByKey.has(key),
               )
 
               // 4. Query @smthrs/step-cache CacheStore (preferring exact provenance when hydrated from seed).
@@ -198,7 +234,7 @@ export async function runFactory({
 
               if (cached) {
                 // HIT path: verify fail-closed against live identity + GenerationEvidence + ArtifactStore bytes.
-                const { priorEvidence, files } = await storeRuntime.runPromise(
+                const { priorEvidence, files } = await readSeed(
                   verifyCacheHit({
                     stepKey,
                     entry: cached,
@@ -258,6 +294,7 @@ export async function runFactory({
                 throw Error("No verified record for " + step.id + " · run plan or author")
               }
 
+              assert.deepEqual(identity, identityOf(step, author), "Missing prepared test record")
               const generated = await provider.generate({
                 step,
                 stepKey,
@@ -431,6 +468,9 @@ export async function runFactory({
       seedDir: seedDir ? resolve(seedDir) : null,
       writeSeedDir: writeSeedDir ? resolve(writeSeedDir) : null,
       restoreMs,
+      artifactStore: memoryArtifacts ? "memory" : "filesystem",
+      seedStore: memoryArtifacts || seedMemory ? "memory" : "filesystem",
+      testsOnly,
       hydratedSeedEntries: hydrated.loaded,
       hydratedManifestSha256: hydrated.manifestSha256,
       hits: hitCount,

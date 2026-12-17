@@ -1,0 +1,55 @@
+# Precompiles
+
+List legacy precompile addresses, input padding, exact prices and Osaka MODEXP bounds.
+
+[mapping](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/precompiled_contracts/mapping.py) · [test_blake2](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/istanbul/eip152_blake2/test_blake2.py) · [test_eip_mainnet](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7823_modexp_upper_bounds/test_eip_mainnet.py) · [test_eip_mainnet](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7883_modexp_gas_increase/test_eip_mainnet.py)
+
+# EIP-152 · Add BLAKE2 compression function `F` precompile
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-152) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-152.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/istanbul/eip152_blake2)
+
+Owner `precompiles` · Profile `istanbul`
+
+Require a 213-byte input and a valid final flag. Charge the encoded round count before the compression operation.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-198 · Big integer modular exponentiation
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-198) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-198.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip198_modexp_precompile)
+
+Owner `precompiles` · Profile `byzantium`
+
+Decode three 32-byte lengths before allocating. Check zero modulus and right-padding against official vectors.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-2565 · ModExp Gas Cost
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-2565) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-2565.md)
+
+Owner `precompiles` · Profile `berlin`
+
+Exercise the 200-gas MODEXP floor, adjusted exponent length and eight-byte limb rounding.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7823 · Set upper bounds for MODEXP
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7823) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7823.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7823_modexp_upper_bounds)
+
+Owner `precompiles` · Profile `osaka`
+
+Check each MODEXP component independently at 1024 and 1025 bytes before allocation.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7883 · ModExp Gas Cost Increase
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7883) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7883.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7883_modexp_gas_increase)
+
+Owner `precompiles` · Profile `osaka`
+
+Check new MODEXP minimum and limb-based pricing with short and long exponents. Compare exact pre-fork results.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

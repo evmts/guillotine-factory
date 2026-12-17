@@ -1,0 +1,23 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/delegation.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::delegation as run;
+#[test]
+fn one_hop_only_and_exact_indicator() {
+    let p = isolated();
+    let mut h = host(&p);
+    let a = address(45);
+    let b = address(46);
+    let c = address(47);
+    for (from, to) in [(a, b), (b, c)] {
+        h.state.accounts.entry(from).or_default().code = [&[0xef, 1, 0][..], &to].concat();
+    }
+    assert_eq!(run(&mut h, a).unwrap(), b);
+    assert_eq!(run(&mut h, b).unwrap(), c);
+    h.state.accounts.get_mut(&a).unwrap().code.push(0);
+    assert_eq!(run(&mut h, a).unwrap(), a);
+    h.state.accounts.get_mut(&a).unwrap().code.clear();
+    assert_eq!(run(&mut h, a).unwrap(), a);
+}

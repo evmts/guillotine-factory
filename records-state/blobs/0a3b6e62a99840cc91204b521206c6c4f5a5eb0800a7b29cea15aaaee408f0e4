@@ -1,0 +1,45 @@
+# Calls
+
+Define CALL, CALLCODE, DELEGATECALL and STATICCALL context inheritance and return-data rules.
+
+[system](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/instructions/system.py) · [test_call_and_callcode_gas_calculation](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_call_and_callcode_gas_calculation.py) · [test_call](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip211_return_data/test_call.py) · [test_staticcall](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip214_staticcall/test_staticcall.py)
+
+# EIP-7 · DELEGATECALL
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7.md)
+
+Owner `calls` · Profile `homestead`
+
+Preserve caller and value in DELEGATECALL, write in the caller's namespace and unwind a reverting child.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-150 · Gas cost changes for IO-heavy operations
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-150) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-150.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/tangerine_whistle/eip150_operation_gas_costs)
+
+Owner `calls` · Profile `tangerine_whistle`
+
+Apply repricing before computing the child allowance. Test available gas 63, 64 and 65 against the 63/64 cap.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-211 · New opcodes: RETURNDATASIZE and RETURNDATACOPY
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-211) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-211.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip211_return_data)
+
+Owner `calls` · Profile `byzantium`
+
+Reset the return buffer for every child. A one-byte overrun in RETURNDATACOPY is exceptional even with expandable destination memory.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-214 · New opcode STATICCALL
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-214) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-214.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip214_staticcall)
+
+Owner `calls` · Profile `byzantium`
+
+Propagate the static flag through grandchildren. Forbid LOG, SSTORE and value-bearing CALL without a leaked write.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

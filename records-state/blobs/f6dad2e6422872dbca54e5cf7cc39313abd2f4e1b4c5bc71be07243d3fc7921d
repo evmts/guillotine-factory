@@ -1,0 +1,26 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/provider.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::provider as run;
+#[test]
+fn absent_read_is_not_a_zero_account_and_caches_do_not_cross_blocks() {
+    let p = ports();
+    let mut a = host(&p);
+    let mut b = host(&p);
+    let who = address(66);
+    a.env.number = 121;
+    b.env.number = 122;
+    assert!(run(&a, who).unwrap().is_none());
+    a.state.accounts.entry(who).or_default().nonce = 3;
+    b.state.accounts.entry(who).or_default().nonce = 4;
+    for _ in 0..2 {
+        let mut owned = run(&a, who).unwrap().unwrap();
+        assert_eq!(owned.nonce, 3);
+        owned.code.push(1);
+        assert_eq!(run(&b, who).unwrap().unwrap().nonce, 4);
+        assert!(run(&a, who).unwrap().unwrap().code.is_empty());
+    }
+    assert!(!b.state.warm.contains(&who));
+}

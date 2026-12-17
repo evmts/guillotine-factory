@@ -1,0 +1,34 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/storage.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::storage as run;
+#[test]
+fn warm_reads_sentry_and_reset_refund() {
+    let mut p = isolated();
+    p.forks = |_, _, _| Some(100);
+    let mut h = host(&p);
+    let z = word(0);
+    let mut f = frame(2200, vec![z]);
+    run(&mut h, &mut f, 0x54, z).unwrap();
+    assert_eq!(f.gas, 100);
+    run(&mut h, &mut f, 0x54, z).unwrap();
+    assert_eq!(f.gas, 0);
+    f.gas = 2300;
+    f.stack = vec![word(1), z];
+    assert_eq!(run(&mut h, &mut f, 0x55, z), Err("out_of_gas"));
+    f.gas = 20100;
+    f.stack = vec![word(1), z];
+    run(&mut h, &mut f, 0x55, z).unwrap();
+    assert_eq!(f.gas, 100);
+    f.gas = 2400;
+    f.stack = vec![z, z];
+    run(&mut h, &mut f, 0x55, z).unwrap();
+    assert_eq!(h.state.refund, 19900);
+    assert_eq!(f.gas, 2300);
+    f.read_only = true;
+    f.gas = 30000;
+    f.stack = vec![word(1), z];
+    assert_eq!(run(&mut h, &mut f, 0x55, z), Err("static"));
+}

@@ -1,0 +1,36 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/dispatch.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::dispatch as run;
+#[test]
+fn padding_trace_and_invalid_inputs() {
+    let mut p = ports();
+    p.forks = |_, _, op| match op {
+        0x60..=0x7f => Some(3),
+        0 => Some(0),
+        _ => None,
+    };
+    p.stack = |_, f, _, v| {
+        f.gas = f.gas.checked_sub(3).ok_or("out_of_gas")?;
+        f.stack.push(v);
+        Ok(())
+    };
+    for (gas, code, want) in [
+        (3, vec![0x61, 0xab], Exit::Return(vec![])),
+        (2, vec![0x61, 0xab], Exit::Fault("out_of_gas")),
+        (3, vec![0xfe], Exit::Fault("invalid")),
+    ] {
+        let mut h = host(&p);
+        let mut f = frame(gas, vec![]);
+        f.trace = Some(vec![]);
+        f.code = code;
+        assert_eq!(run(&mut h, &mut f).unwrap(), want);
+        assert_eq!(f.trace, Some(vec![0]));
+        assert_eq!(f.gas, 0);
+        if matches!(want, Exit::Return(_)) {
+            assert_eq!(f.stack, [word(0xab00)])
+        }
+    }
+}

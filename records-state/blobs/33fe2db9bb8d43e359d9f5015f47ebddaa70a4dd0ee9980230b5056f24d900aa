@@ -1,0 +1,55 @@
+# Context
+
+Separate transaction, message and block contexts. Define copy padding and historical hash access.
+
+[environment](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/instructions/environment.py) · [block](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/instructions/block.py) · [test_blockhash](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_blockhash.py) · [test_calldatacopy](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_calldatacopy.py)
+
+# EIP-1052 · EXTCODEHASH opcode
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-1052) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-1052.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/constantinople/eip1052_extcodehash)
+
+Owner `context` · Profile `constantinople`
+
+Test absent versus existing empty accounts. EXTCODEHASH returns zero versus the hash of empty code.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-1344 · ChainID opcode
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-1344) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-1344.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/istanbul/eip1344_chainid)
+
+Owner `context` · Profile `istanbul`
+
+Read chain ID from the selected chain profile. Test two distinct chain IDs with identical bytecode.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-1884 · Repricing for trie-size-dependent opcodes
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-1884) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-1884.md)
+
+Owner `context` · Profile `istanbul`
+
+Compare SLOAD, BALANCE and EXTCODEHASH across Istanbul and check SELFBALANCE pricing.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-3198 · BASEFEE opcode
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-3198) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-3198.md)
+
+Owner `context` · Profile `london`
+
+Read the block base fee as a word, including zero, and reject BASEFEE before activation.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-4399 · Supplant DIFFICULTY opcode with PREVRANDAO
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-4399) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-4399.md)
+
+Owner `context` · Profile `merge`
+
+On opcode 0x44 compare the old difficulty to post-merge prevRandao. Check all 32 bytes.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

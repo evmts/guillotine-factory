@@ -1,0 +1,38 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/journal.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::journal as run;
+#[test]
+fn parent_revert_undoes_committed_child() {
+    let p = ports();
+    let mut h = host(&p);
+    let addr = address(23);
+    let key = word(9);
+    h.state.accounts.entry(addr).or_default().balance = word(77);
+    let parent = run(&mut h, Change::Checkpoint).unwrap();
+    run(&mut h, Change::Account(addr)).unwrap();
+    h.state.accounts.get_mut(&addr).unwrap().nonce = 1;
+    let child = run(&mut h, Change::Checkpoint).unwrap();
+    run(&mut h, Change::Slot(addr, key)).unwrap();
+    h.state
+        .accounts
+        .get_mut(&addr)
+        .unwrap()
+        .storage
+        .insert(key, word(24));
+    run(&mut h, Change::Warm(addr, Some(key))).unwrap();
+    h.state.slots.insert((addr, key));
+    run(&mut h, Change::Refund).unwrap();
+    h.state.refund = 4800;
+    run(&mut h, Change::Logs).unwrap();
+    h.state.logs.push(Log::default());
+    run(&mut h, Change::Commit(child)).unwrap();
+    assert_eq!(h.state.accounts[&addr].storage[&key], word(24));
+    run(&mut h, Change::Revert(parent)).unwrap();
+    let account = &h.state.accounts[&addr];
+    assert_eq!((account.balance, account.nonce), (word(77), 0));
+    assert!(account.storage.is_empty() && h.state.slots.is_empty() && h.state.logs.is_empty());
+    assert_eq!(h.state.refund, 0);
+}

@@ -1,0 +1,42 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/calls.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::calls as run;
+#[test]
+fn nested_revert_copies_data_and_rolls_back() {
+    let mut p = isolated();
+    p.forks = |_, _, _| Some(100);
+    p.dispatch = |h, child| {
+        assert_eq!(
+            (child.address, child.caller, child.value),
+            (address(84), address(42), word(0))
+        );
+        assert_eq!(child.depth, 1);
+        assert!(child.gas <= 63_000 && child.gas > 0);
+        let _ = (h.ports.journal)(h, Change::Logs)?;
+        h.state.logs.push(Log::default());
+        Ok(Exit::Revert(vec![0x42]))
+    };
+    let mut h = host(&p);
+    h.state.accounts.entry(address(84)).or_default().code = vec![0xfd];
+    let z = word(0);
+    let mut f = frame(64000, vec![word(1), z, z, z, z, word(84), [u64::MAX; 4]]);
+    run(&mut h, &mut f, 0xf1, z).unwrap();
+    assert_eq!(f.stack, [z]);
+    assert_eq!(f.last_return, [0x42]);
+    assert_eq!(f.memory[0], 0x42);
+    assert!(h.state.logs.is_empty());
+}
+#[test]
+fn insufficient_balance_does_not_enter_child() {
+    let mut p = isolated();
+    p.forks = |_, _, _| Some(100);
+    let mut h = host(&p);
+    let z = word(0);
+    let mut f = frame(100000, vec![z, z, z, z, word(1), word(84), word(4000)]);
+    run(&mut h, &mut f, 0xf1, z).unwrap();
+    assert_eq!(f.stack, [z]);
+    assert!(f.last_return.is_empty());
+}

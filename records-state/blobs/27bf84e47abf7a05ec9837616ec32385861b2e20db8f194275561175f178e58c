@@ -1,0 +1,55 @@
+# Creation
+
+Specify CREATE and CREATE2 addresses, collisions, code deposit, and fork-dependent SELFDESTRUCT.
+
+[system](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/instructions/system.py) · [test_initcode](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/shanghai/eip3860_initcode/test_initcode.py) · [test_collision_selfdestruct](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip6780_selfdestruct/test_collision_selfdestruct.py)
+
+# EIP-170 · Contract code size limit
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-170) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-170.md)
+
+Owner `creation` · Profile `spurious_dragon`
+
+Deploy 24576 then 24577 bytes of runtime code. Check gas loss and creation rollback at the boundary.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-1014 · Skinny CREATE2
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-1014) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-1014.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/constantinople/eip1014_create2)
+
+Owner `creation` · Profile `constantinople`
+
+Use the final 20 bytes of Keccak(0xff concatenated with deployer concatenated with salt concatenated with keccak(initcode)). Check collisions and word hashing gas.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-3541 · Reject new contract code starting with the 0xEF byte
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-3541) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-3541.md)
+
+Owner `creation` · Profile `london`
+
+Reject newly deployed code beginning 0xef while preserving calls to pre-existing bytecode.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-3860 · Limit and meter initcode
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-3860) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-3860.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/shanghai/eip3860_initcode)
+
+Owner `creation` · Profile `shanghai`
+
+Limit initcode to 49152 bytes and charge two gas per word. Cover a top-level creation and both CREATE instructions.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-6780 · SELFDESTRUCT only in same transaction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-6780) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-6780.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip6780_selfdestruct)
+
+Owner `creation` · Profile `cancun`
+
+SELFDESTRUCT only deletes newly created accounts. Check existing contracts, self-targets, transfer and child revert.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

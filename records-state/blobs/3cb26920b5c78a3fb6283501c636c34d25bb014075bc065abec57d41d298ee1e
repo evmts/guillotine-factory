@@ -1,0 +1,46 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/creation.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::creation as run;
+#[test]
+fn static_creation_and_oversize_init_are_exceptional() {
+    let mut p = isolated();
+    p.forks = |_, _, _| Some(32000);
+    let mut h = host(&p);
+    let z = word(0);
+    for op in [0xf0, 0xf5] {
+        for (size, read_only) in [(49153, false), (1, true)] {
+            let mut stack = vec![word(size), z, z];
+            if op == 0xf5 {
+                stack.insert(0, z)
+            }
+            let mut f = frame(1000000, stack);
+            f.read_only = read_only;
+            assert!(run(&mut h, &mut f, op, z).is_err());
+            assert!(h.state.accounts.is_empty());
+        }
+    }
+}
+#[test]
+fn create2_zero_salt_collision_increments_creator_nonce() {
+    let mut p = isolated();
+    p.forks = |_, _, _| Some(32000);
+    p.dispatch = |_, _| Ok(Exit::Return(vec![]));
+    let mut h = host(&p);
+    let z = word(0);
+    let creator = [0; 20];
+    h.state.accounts.entry(creator).or_default();
+    let mut f = frame(200000, vec![z, word(1), z, z]);
+    f.address = creator;
+    run(&mut h, &mut f, 0xf5, z).unwrap();
+    assert_eq!(
+        f.stack,
+        [[0xf098b0b30b26bf38, 0xb4f88f0250f26fff, 0x4d1a2e2b, 0]]
+    );
+    f.stack = vec![z, word(1), z, z];
+    run(&mut h, &mut f, 0xf5, z).unwrap();
+    assert_eq!(f.stack, [z]);
+    assert_eq!(h.state.accounts[&creator].nonce, 2);
+}

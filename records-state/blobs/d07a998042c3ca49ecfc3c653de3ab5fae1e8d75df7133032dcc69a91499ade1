@@ -1,0 +1,31 @@
+#[path = "../src/contracts.rs"] mod contracts;
+use contracts::*;
+
+#[test]
+fn frame_and_account_snapshots_have_independent_ownership() {
+    let mut first = Frame::default();
+    first.memory.push(7);
+    first.stack.push([1,2,3,4]);
+    let mut next = first.clone();
+    next.stack.pop();
+    next.memory[0] = 8;
+    assert_eq!(first.stack, [[1,2,3,4]]);
+    assert_eq!(first.memory, [7]);
+    let owner = [1;20];
+    let mut state = State::default();
+    state.accounts.entry(owner).or_default().storage.insert([1;4],[2;4]);
+    let mut shadow = state.clone();
+    shadow.accounts.get_mut(&owner).unwrap().storage.clear();
+    assert_eq!(state.accounts[&owner].storage[&[1;4]], [2;4]);
+    assert_eq!(std::mem::size_of::<Address>(),20);
+    assert_eq!(std::mem::size_of::<Word>(),32);
+}
+
+#[test]
+fn revert_retains_output_and_is_distinct_from_a_fault() {
+    let exit = Exit::Revert(vec![42]);
+    assert!(matches!(exit, Exit::Revert(output) if output == [42]));
+    assert_ne!(Exit::Revert(vec![]), Exit::Fault("out_of_gas"));
+    let mut bytes = Vec::<u8>::new();
+    assert!(bytes.try_reserve(usize::MAX).is_err());
+}

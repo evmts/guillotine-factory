@@ -1,0 +1,15 @@
+# Forks
+
+Tabulate opcode availability, chain rules and activation boundaries by fork.
+
+[fork](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/fork.py) · [test_push0](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/shanghai/eip3855_push0/test_push0.py) · [test_count_leading_zeros](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7939_count_leading_zeros/test_count_leading_zeros.py)
+
+# EIP-8 · devp2p Forward Compatibility Requirements for Homestead
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-8) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-8.md)
+
+Owner `network` · Profile `homestead`
+
+Accept versioned handshakes with extra fields in the host protocol adapter. Keep discovery rules out of opcode execution.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

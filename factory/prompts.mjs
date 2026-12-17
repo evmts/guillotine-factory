@@ -227,6 +227,10 @@ export function makeSteps(p) {
         brief,
         design,
         code?.trim(),
+        full && !api
+          ? "Keep the supplied tests intact. Add in-module regression tests for all remaining requirements in this test brief:\n" +
+            test.trim()
+          : "",
         wiring,
         ports && !api
           ? "Use exactly the public signatures in contracts. " +

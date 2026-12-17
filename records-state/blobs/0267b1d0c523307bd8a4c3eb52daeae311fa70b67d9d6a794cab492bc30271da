@@ -1,0 +1,38 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/memory.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::memory as run;
+#[test]
+fn expansion_and_overlap() {
+    let mut p = ports();
+    p.forks = |_, _, _| Some(3);
+    let mut h = host(&p);
+    let z = word(0);
+    for (n, gas, size) in [
+        (0, 3, 0),
+        (1, 9, 32),
+        (31, 9, 32),
+        (32, 9, 32),
+        (33, 15, 64),
+        (736, 142, 736),
+    ] {
+        let args = vec![word(n), z, if n == 0 { [u64::MAX; 4] } else { z }];
+        let mut f = frame(gas - 1, args.clone());
+        assert_eq!(run(&mut h, &mut f, 0x5e, z), Err("out_of_gas"));
+        let mut f = frame(gas, args);
+        run(&mut h, &mut f, 0x5e, z).unwrap();
+        assert_eq!((f.gas, f.memory.len()), (0, size));
+    }
+    for (src, dest, want) in [(0, 1, [1, 1, 2, 3]), (1, 0, [2, 3, 4, 4])] {
+        let mut f = frame(6, vec![word(3), word(src), word(dest)]);
+        f.memory.resize(32, 0);
+        f.memory[..4].copy_from_slice(&[1, 2, 3, 4]);
+        run(&mut h, &mut f, 0x5e, z).unwrap();
+        assert_eq!(f.memory[..4], want);
+    }
+    let mut f = frame(30_000_000, vec![[u64::MAX; 4]]);
+    assert_eq!(run(&mut h, &mut f, 0x51, z), Err("out_of_gas"));
+    assert!(f.memory.is_empty());
+}

@@ -1,0 +1,25 @@
+# Memory
+
+Derive word rounding, quadratic expansion and overlapping copy semantics.
+
+[memory](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/memory.py) · [gas](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/gas.py) · [test_mcopy](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip5656_mcopy/test_mcopy.py)
+
+# EIP-140 · REVERT instruction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-140) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-140.md)
+
+Owner `memory` · Profile `byzantium`
+
+REVERT returns a memory slice, discards child state and preserves unused gas. Contrast an invalid opcode.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-5656 · MCOPY - Memory copying instruction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-5656) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-5656.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip5656_mcopy)
+
+Owner `memory` · Profile `cancun`
+
+MCOPY (0x5e) charges 3 plus 3 per word plus expansion. Copy as if through a temporary buffer. Zero length ignores enormous offsets.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

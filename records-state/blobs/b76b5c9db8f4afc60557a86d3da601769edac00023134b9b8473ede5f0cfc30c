@@ -1,0 +1,39 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/hash_log.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::hash_log as run;
+#[test]
+fn empty_keccak_and_four_topics() {
+    let mut p = isolated();
+    p.forks = |_, _, op| Some(if op == 0x20 { 30 } else { 375 });
+    let mut h = host(&p);
+    let z = word(0);
+    let mut f = frame(30, vec![z, z]);
+    run(&mut h, &mut f, 0x20, z).unwrap();
+    assert_eq!(
+        f.stack,
+        [[
+            0x7bfad8045d85a470,
+            0xe500b653ca82273b,
+            0x927e7db2dcc703c0,
+            0xc5d2460186f7233c
+        ]]
+    );
+    let mut f = frame(2145, vec![word(4), word(3), word(2), word(1), word(33), z]);
+    run(&mut h, &mut f, 0xa4, z).unwrap();
+    assert_eq!(f.gas, 0);
+    let log = &h.state.logs[0];
+    assert_eq!(log.address, f.address);
+    assert_eq!(log.data, vec![0; 33]);
+    assert_eq!(
+        log.topics.iter().map(|x| x[31]).collect::<Vec<_>>(),
+        [1, 2, 3, 4]
+    );
+    f.read_only = true;
+    f.gas = 500;
+    f.stack = vec![z, z];
+    assert_eq!(run(&mut h, &mut f, 0xa0, z), Err("static"));
+    assert_eq!(h.state.logs.len(), 1);
+}

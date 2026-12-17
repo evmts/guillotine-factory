@@ -1,0 +1,15 @@
+# Stack
+
+Describe stack direction, operand order, immediate padding and the 1024-word limit.
+
+[stack](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/stack.py) · [test_push](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_push.py) · [test_dup](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_dup.py) · [test_swap](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_swap.py)
+
+# EIP-3855 · PUSH0 instruction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-3855) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-3855.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/shanghai/eip3855_push0)
+
+Owner `stack` · Profile `shanghai`
+
+PUSH0 (0x5f) pushes zero for two gas. Check disabled opcode, exact gas, overflow and no immediate consumption.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

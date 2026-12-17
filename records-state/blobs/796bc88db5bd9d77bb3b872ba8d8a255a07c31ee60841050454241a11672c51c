@@ -1,0 +1,42 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/curves.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::curves as run;
+#[test]
+fn bn254_infinity_pairing_and_invalid_encoding() {
+    let p = ports();
+    let mut h = host(&p);
+    h.fork = Fork::Istanbul;
+    assert_eq!(
+        run(&mut h, address(6), &[0; 128], 150).unwrap(),
+        Some((vec![0; 64], 150))
+    );
+    let mut one = vec![0; 32];
+    one[31] = 1;
+    assert_eq!(
+        run(&mut h, address(8), &[], 45000).unwrap(),
+        Some((one, 45000))
+    );
+    assert!(run(&mut h, address(8), &[0; 191], 100000).is_err());
+    assert!(run(&mut h, address(6), &[0xff; 128], 150).is_err());
+}
+#[test]
+fn bls_operations_reject_short_inputs() {
+    let p = ports();
+    let mut h = host(&p);
+    h.fork = Fork::Prague;
+    h.eips.insert(2537);
+    for (id, n) in [
+        (11, 256),
+        (12, 160),
+        (13, 512),
+        (14, 288),
+        (15, 384),
+        (16, 64),
+        (17, 128),
+    ] {
+        assert!(run(&mut h, address(id), &vec![0; n - 1], 10_000_000).is_err());
+    }
+}

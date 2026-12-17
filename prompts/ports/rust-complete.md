@@ -127,4 +127,55 @@ pub struct Ports {
     pub rollups:Option<Adapter>, pub devtools:Option<Adapter>, pub proofs:Option<Adapter>,
     pub pq:Option<Adapter>, pub network:Option<Adapter>,
 }
+
+// Helpers used only by isolated test targets. Default ports reject unplanned
+// dependencies. Inject a test double explicitly for an expected interaction.
+#[cfg(test)]
+pub mod harness {
+    use super::*;
+    pub fn word(v:u64)->Word { [v,0,0,0] }
+    pub fn address(n:u8)->Address { let mut a=[0;20]; a[19]=n; a }
+    pub fn frame(gas:u64,stack:Vec<Word>)->Frame {
+        Frame{gas,stack,address:address(42),caller:address(43),..Default::default()}
+    }
+    pub fn host(ports:&Ports)->Host<'_> {
+        Host{ports,fork:Fork::Osaka,eips:[140,145,160,170,1014,1153,2200,2929,3529,3855,3860,4844,5656,6780,7702,7939].into(),
+            env:Env{gas_limit:30_000_000,chain_id:word(1),..Default::default()},tx:Tx::default(),
+            state:State::default(),undo:vec![],observations:vec![]}
+    }
+    pub fn ports()->Ports {
+        let reject:Handler=|_,_,_,_|panic!("unexpected handler");
+        Ports {
+            forks:|_,_,_|panic!("inject gas schedule"),dispatch:|_,_|panic!("unexpected frame"),
+            control:reject,stack:reject,arithmetic:reject,bits:reject,memory:reject,transient:reject,
+            context:reject,storage:reject,calls:reject,creation:reject,hash_log:reject,
+            journal:|_,_|panic!("unexpected journal"),transactions:|_,_|panic!("unexpected transaction"),
+            delegation:|_,_|panic!("unexpected delegation"),blobs:|_,_|panic!("unexpected blob"),
+            precompiles:|_,_,_,_|panic!("unexpected precompile"),curves:|_,_,_,_|panic!("unexpected curve"),
+            blocks:|_,_|panic!("unexpected block"),trie:|_|panic!("unexpected trie"),
+            provider:|_,_|panic!("unexpected provider"),
+            schedule:None,fusion:None,jit:None,parallel:None,trace:None,abi:None,wasm:None,
+            chains:None,rollups:None,devtools:None,proofs:None,pq:None,network:None,
+        }
+    }
+    pub fn isolated()->Ports {
+        let mut p=ports();
+        // Scope state changes inside a child for tests of modules other than journal.
+        p.journal=|h,change| {
+            match change {
+                Change::Checkpoint=>{let mark=h.undo.len(); h.undo.push(Undo::State(Box::new(h.state.clone()))); Ok(mark)}
+                Change::Commit(mark)=>{h.undo.truncate(mark);Ok(mark)}
+                Change::Revert(mark)=>{
+                    let Undo::State(prior)=h.undo.remove(mark) else { panic!("bad checkpoint") };
+                    h.state=*prior;h.undo.truncate(mark);Ok(mark)
+                }
+                _=>Ok(h.undo.len())
+            }
+        };
+        p.provider=|h,a|Ok(h.state.accounts.get(&a).cloned());
+        p.delegation=|_,a|Ok(a);
+        p.precompiles=|_,_,_,_|Ok(None);
+        p
+    }
+}
 ```

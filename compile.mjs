@@ -1,3 +1,4 @@
+import { fingerprint } from "./factory/bundle.mjs"
 import { execFileSync } from "node:child_process"
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -19,3 +20,20 @@ for (const module of ["AgentFiles", "GenerationEvidence"]) {
 execFileSync("node_modules/.bin/vibelang", ["-p", "agent.json"], { stdio: "inherit" })
 copyFileSync("Guillotine.vibe", ".vibe/source/Guillotine.vibe")
 execFileSync("node_modules/.bin/vibelang", ["-p", "tsconfig.json"], { stdio: "inherit" })
+
+// Bundle only the host. Smithers uses SQLite here, so leave its optional
+// PostgreSQL driver unresolved. All generated clients still compile from source.
+execFileSync(
+  "bun",
+  [
+    "build",
+    "--target=node",
+    "--external",
+    "@effect/sql-pg",
+    "factory/runtime.mjs",
+    "--outfile",
+    "dist/runtime.mjs",
+  ],
+  { stdio: "inherit" },
+)
+writeFileSync("dist/runtime.json", JSON.stringify(fingerprint()) + "\n")

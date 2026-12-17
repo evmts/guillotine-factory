@@ -1,0 +1,135 @@
+# Blocks
+
+Specify block transition order, system calls, ordered trie roots, withdrawals and execution requests.
+
+[blocks](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/blocks.py) · [fork](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/fork.py) · [requests](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/requests.py) · [test_withdrawals](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/shanghai/eip4895_withdrawals/test_withdrawals.py) · [test_multi_type_requests](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py) · [test_max_block_rlp_size](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7934_block_rlp_limit/test_max_block_rlp_size.py)
+
+# EIP-100 · Change difficulty adjustment to target mean block time including uncles
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-100) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-100.md)
+
+Owner `blocks` · Profile `byzantium`
+
+Exercise parent timestamps and ommer-dependent difficulty adjustment. Skip proof-of-work paths after the merge.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-649 · Metropolis Difficulty Bomb Delay and Block Reward Reduction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-649) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-649.md)
+
+Owner `blocks` · Profile `byzantium`
+
+Check block reward transition to 3 ETH and the adjusted bomb exponent on a pre-merge fixture.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-2935 · Serve historical block hashes from state
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-2935) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-2935.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip2935_historical_block_hashes_from_state)
+
+Owner `blocks` · Profile `prague`
+
+Check the parent-hash system update and 8191-block history window. Keep BLOCKHASH reach unchanged.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-3675 · Upgrade consensus to Proof-of-Stake
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-3675) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-3675.md)
+
+Owner `blocks` · Profile `merge`
+
+Remove mining rewards and ommers after transition and reject invalid post-merge header fields.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-4345 · Difficulty Bomb Delay to June 2022
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-4345) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-4345.md)
+
+Owner `blocks` · Profile `arrow_glacier`
+
+Test the Arrow Glacier difficulty bomb offset at the activation block and its predecessor.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-4788 · Beacon block root in the EVM
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-4788) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-4788.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip4788_beacon_root)
+
+Owner `blocks` · Profile `cancun`
+
+Call the beacon roots contract with system authority and check ring overwrite after 8191 slots and absent code.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-4895 · Beacon chain push withdrawals as operations
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-4895) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-4895.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/shanghai/eip4895_withdrawals)
+
+Owner `blocks` · Profile `shanghai`
+
+Apply withdrawals after transactions with gwei converted to wei. Validate order, root and balance updates.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-5133 · Delaying Difficulty Bomb to mid-September 2022
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-5133) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-5133.md)
+
+Owner `blocks` · Profile `gray_glacier`
+
+Test the Gray Glacier bomb delay without changing the base block reward or opcode table.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-6110 · Supply validator deposits on chain
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-6110) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-6110.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip6110_deposits)
+
+Owner `blocks` · Profile `prague`
+
+Decode valid deposit events in log order from the canonical contract. Reject malformed lengths.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7002 · Execution layer triggerable withdrawals
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7002) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7002.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip7002_el_triggerable_withdrawals)
+
+Owner `blocks` · Profile `prague`
+
+Compare empty and populated withdrawal queues and verify the returned request bytes in block order.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7251 · Increase the MAX_EFFECTIVE_BALANCE
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7251) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7251.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip7251_consolidations)
+
+Owner `blocks` · Profile `prague`
+
+Test the consolidation queue system call, fee update and request encoding. Keep consensus balance rules outside the VM.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7685 · General purpose execution layer requests
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7685) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7685.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip7685_general_purpose_el_requests)
+
+Owner `blocks` · Profile `prague`
+
+Sort requests by type, omit empty payloads and compare the header commitment with official fixtures.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7934 · RLP Execution Block Size Limit
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7934) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7934.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7934_block_rlp_limit)
+
+Owner `blocks` · Profile `osaka`
+
+Check canonical RLP block length just below, at and above the limit before execution. Keep payload and envelope accounting distinct.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

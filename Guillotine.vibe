@@ -35,12 +35,16 @@ function declare(step: Step, author: boolean) {
 export function buildFactory(steps: Step[], author: boolean) {
   const actions = Object.fromEntries(steps.map(step => [step.id, declare(step, author)]))
   const call = (id: string) => actions[id]!.call({})
-  const lane = (id: string) => Node.andThen(call(id + "-doc"), Node.andThen(call(id + "-test"), call(id)))
+  const testsOnly = !actions.integration
+  const lane = (id: string) => {
+    const prepared = Node.andThen(call(id + "-doc"), call(id + "-test"))
+    return actions[id] ? Node.andThen(prepared, call(id)) : prepared
+  }
   const features = steps.filter(s => s.id.endsWith("-doc")).map(s => s.id.slice(0, -4))
     .filter(id => id !== "contracts" && id !== "integration")
   const outputs = steps.map(s => s.path)
   // Integration only needs the published ports when no feature source is in its read set.
-  const independent = !steps.find(s => s.id === "integration")!.dependsOn.some(id => features.includes(id))
+  const independent = testsOnly || !steps.find(s => s.id === "integration")!.dependsOn.some(id => features.includes(id))
   const parallel = Node.all({
     ...Object.fromEntries(features.map(id => [id, lane(id)])),
     rules: call("rules"),
@@ -48,7 +52,7 @@ export function buildFactory(steps: Step[], author: boolean) {
       : Node.andThen(call("integration-doc"), call("integration-test")),
   })
   const tier = author ? "irreversible" as const : "sealed" as const
-  const flow = Flow.make("Guillotine/Build", {
+  const flow = Flow.make(testsOnly ? "Guillotine/PrepareTests" : "Guillotine/Build", {
     payload: {}, success: Schema.String, error: Schema.String,
     effects: { reads: outputs, writes: outputs, tier, mode: "expected", onConflict: "serialize" },
     body: Node.capture({ steps, author }, () =>

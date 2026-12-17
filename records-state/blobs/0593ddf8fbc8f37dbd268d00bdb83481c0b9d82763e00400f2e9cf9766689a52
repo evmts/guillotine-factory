@@ -1,0 +1,25 @@
+# Bits
+
+Specify signed comparisons, BYTE indexing and saturated shifts.
+
+[bitwise](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/instructions/bitwise.py) · [comparison](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/instructions/comparison.py) · [test_all_opcodes](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_all_opcodes.py)
+
+# EIP-145 · Bitwise shifting instructions in EVM
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-145) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-145.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/constantinople/eip145_bitwise_shift)
+
+Owner `bits` · Profile `constantinople`
+
+Use the top word as shift distance. Test 255 and 256 and confirm SAR sign extension, cost three gas.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7939 · Count leading zeros (CLZ) opcode
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7939) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7939.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7939_count_leading_zeros)
+
+Owner `bits` · Profile `osaka`
+
+CLZ (0x1e) costs five gas. Expect 256 for zero, 255 for one, and zero for the high bit. Trap before Osaka.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

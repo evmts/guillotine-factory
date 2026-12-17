@@ -2,13 +2,13 @@ import { parseArgs } from "node:util"
 import { readFileSync, writeFileSync, existsSync, mkdirSync, cpSync, mkdtempSync } from "node:fs"
 import { join, resolve } from "node:path"
 import assert from "node:assert/strict"
-import { previewSteps, runFactory } from "./factory/engine.mjs"
-import { adapter, authorSettings } from "./factory/prompts.mjs"
-import { verifySeedDir } from "./factory/cache.mjs"
+import { loadRuntime } from "./factory/bundle.mjs"
 
 const read = (file) => readFileSync(file, "utf8").trim()
 const save = (path, x) => writeFileSync(path, JSON.stringify(x, null, 2) + "\n", { mode: 0o600, flag: "wx" })
 async function main() {
+  const { previewSteps, runFactory, adapter, authorSettings, verifySeedDir, inspectInventory, verify } =
+    await loadRuntime()
   const { values: v, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -19,6 +19,8 @@ async function main() {
       ),
       reviewed: { type: "boolean" },
       cold: { type: "boolean" },
+      "persist-artifacts": { type: "boolean" },
+      "tests-only": { type: "boolean" },
     },
   })
   const [cmd] = positionals
@@ -27,7 +29,6 @@ async function main() {
     "Usage: node factory.mjs plan|build|record|ci|inventory [--product products/mini.json]",
   )
   if (cmd === "inventory") {
-    const { inspectInventory } = await import("./factory/suite.mjs")
     console.log(JSON.stringify(inspectInventory(v.fixtures)))
     return
   }
@@ -47,6 +48,8 @@ async function main() {
   for (const key of ["fixtures", "digest", "expect-cases", "state-jobs"])
     if (v[key] !== undefined)
       assert(cmd === "ci" && product.scope === "complete", "State fixtures require complete CI")
+  if (v["tests-only"])
+    assert(cmd === "record" || cmd === "build", "Tests-only preparation cannot verify a VM")
   if (v["max-ms"] !== undefined) assert(cmd === "ci", "--max-ms is a CI gate")
   assert(!v.agent || !v.answers, "Choose one author")
   assert(["record", "plan"].includes(cmd) || (!v.agent && !v.answers && !v.cold), "Replay cannot author code")
@@ -64,7 +67,8 @@ async function main() {
       throw Error("Pass the original --agent, --model and --limit to continue CLI authorship")
     author.identity = identity
   }
-  const seedDir = resolve(v.cold ? ".vibe/unseeded" : (v.records ?? "records"))
+  const defaults = product.scope === "complete" && product.language === "rust" ? "records-state" : "records"
+  const seedDir = resolve(v.cold ? ".vibe/unseeded" : (v.records ?? defaults))
   const expectedSeedDigest = v.cold ? null : read(seedDir + ".sha256")
   if (v.cold) assert(!existsSync(seedDir))
   else {
@@ -103,6 +107,8 @@ async function main() {
     seedDir,
     expectedSeedDigest,
     writeSeedDir,
+    testsOnly: v["tests-only"],
+    persistArtifacts: v["persist-artifacts"],
     author,
   })
   if (writeSeedDir) {
@@ -112,7 +118,7 @@ async function main() {
     console.log("Review generated code before CI. Records", writeSeedDir)
   }
   console.log(
-    product.architecture,
+    result.testsOnly ? "tests only" : product.architecture,
     product.language,
     product.fork,
     result.hits + " reused",
@@ -121,7 +127,6 @@ async function main() {
     result.journaledEvidenceCount + " receipts",
   )
   if (cmd === "ci") {
-    const { verify } = await import("./factory/ci.mjs")
     const report = await verify(product, result, { ...v, startMs: 0 })
     console.log(
       report.checks,

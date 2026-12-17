@@ -14,6 +14,10 @@ Expect stack `["2a"]`, trace `[0,2,4]`, status `ok` and zero remaining gas. The 
 
 Omit `--out` for a unique .vibe run directory. Named runs require a new directory under an existing parent. Inspect workspace/, run-report.json, store/factory.sqlite and ci-report.json. A build report records authorship and reuse. Only a passing CI report for the same execution establishes the measured checks.
 
+Compilation bundles the Smithers host once. The CLI checks its source and bundle digests on startup. Changes to factory JavaScript use the current source directly. Recompile after VibeLang or dependency changes. Product files, Markdown, records and fixtures are read live.
+
+The default replay uses Smithers’ in-memory artifact store for the second copy of verified seed bytes. New recordings still write fresh artifacts to disk. The SQLite journal, workspace, verified records and reports remain on disk. Use `--persist-artifacts` to retain a second on-disk copy of restored artifacts too.
+
 ## Make a choice
 
 Copy a product JSON file or pass flags. Each comma-separated list flag replaces the corresponding list. Use an empty string to clear a list.
@@ -71,11 +75,12 @@ For a trusted local author executable use `node factory.mjs record --agent /abso
 ```sh
 node factory.mjs plan --product products/guillotine.json
 node factory.mjs plan --product products/mini-full.json
-node factory.mjs plan --product products/rust-state.json --cold
+node factory.mjs plan --product products/rust-state.json
+node factory.mjs build --product products/rust-state.json --tests-only
 node factory.mjs plan --product products/guillotine.json --language rust --cold
 ```
 
-Use the same packet loop. Complete builds generate unit tests as source before writing each implementation. Keep the shared contract small enough to let each feature compile against its ports. Integration consumes each implementation and the fork table. Run CI only after reviewing all generated files. Supply a trusted Ethereum GeneralStateTests JSON file and an independently pinned SHA-256 digest.
+Use the same packet loop. Complete builds generate unit tests as source before writing each implementation. Keep the shared contract small enough to let each feature compile against its ports. With a fixed interface, integration can start from the declared signatures. Otherwise integration waits for the module sources and fork table. Run CI only after reviewing all generated files. Supply a trusted Ethereum GeneralStateTests JSON file and an independently pinned SHA-256 digest.
 
 ```sh
 node factory.mjs ci --product products/guillotine.json --records .vibe/variant/records --reviewed --fixtures FILE.json --digest SHA256
@@ -91,15 +96,19 @@ The [complete protocol](../prompts/design/complete.md) specifies state requests.
 
 Choose [rust-state](../products/rust-state.json) for the complete direct interpreter and core state transition without optional JIT, fusion, network, rollup, proof or developer tooling. The same [Rust interface](../prompts/ports/rust-complete.md) also works as the starting contract for the larger profiles. The contract and two independent boundary tests are rendered deterministically. The Rust compiler checks the contract in factory CI. Production cryptographic providers, transaction processing and opcode implementations still need to be authored, integrated and verified. The current Rust adapter assumes an offline dependency-free build. Review, pin and provision any required audited cryptographic dependencies before targeting full conformance.
 
-| Rust product | Initial test requests | Implementation requests | Total author calls without reuse |
+| Rust product | Cold author calls | Reusable test modules | Remaining author calls |
 | --- | ---: | ---: | ---: |
-| rust-state | 23 | 23 | 46 |
-| mini-full with Rust | 28 | 28 | 56 |
-| guillotine with Rust | 34 | 34 | 68 |
+| rust-state | 46 | 23 | 23 |
+| mini-full with Rust | 56 | 22 | 34 |
+| guillotine with Rust | 68 | 21 | 47 |
+
+The default Rust complete profiles load [independent test records](../records-state/manifest.json). Exact hits preserve the original test author even if the implementation model changes. A changed contract or test brief requires fresh tests from your selected author. Use `--cold` for an entirely unseeded run. Use `record --tests-only` with your own answers to prepare tests independently. The preparation flow cannot run CI or certify a VM.
+
+[Negative controls](../tests/prepared.test.mjs) compile the 23 starter modules against intentionally incorrect implementations. Every module must catch a failure. These initial cases cover examples such as wide reductions, overlapping MCOPY, reverted writes and invalid transactions. Implementers must add the remaining cases in each feature brief. Keep the independent tests intact and run all tests on the resulting VM.
 
 Every module uses the shared interface. Independent integration authors wire the declared ports. Each module's implementation starts when its own tests finish and an author slot is free. Keep the default of four slots or supply `--jobs N` up to 36 when your provider and budget permit. The call limit is independent. No automatic retries or provider calls occur on replay.
 
-For twenty-three slots, the dependency minimum is two sequential author stages. That is a lower bound. To fit a hypothetical 316-second build and state run inside 600 seconds, every other step together would have to take less than 284 seconds. Provider queues, long outputs, compilation errors, repairs and fresh setup can consume that allowance quickly. An upstream duration cannot predict the generated program's runtime.
+With 23 slots, rust-state needs one author stage with prepared tests or two without. These are lower bounds before repairs. To fit a hypothetical 316-second build and state run inside 600 seconds, every other step together would have to take less than 284 seconds. Provider queues, long outputs, compilation errors, repairs and fresh setup can consume that allowance quickly. An upstream duration cannot predict the generated program's runtime.
 
 ### Run a pinned state suite
 

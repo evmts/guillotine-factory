@@ -131,6 +131,8 @@ test("bounded local author protocol records a miss and replays with no author pr
   const writeSeedDir = join(root, "records")
   cpSync(seedDir, writeSeedDir, { recursive: true })
   const run = await runFactory({ ...settings, product: mini, outDir, mode: "record", author, writeSeedDir })
+  assert.equal(run.artifactStore, "filesystem")
+  assert.equal(run.seedStore, "memory")
   assert.equal(run.misses, 8)
   assert.equal(author.remaining, 0)
   rmSync(agent)

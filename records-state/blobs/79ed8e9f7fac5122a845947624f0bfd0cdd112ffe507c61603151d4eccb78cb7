@@ -1,0 +1,40 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/trie.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::trie as run;
+#[test]
+fn canonical_empty_root_order_and_compaction() {
+    let mut accounts = Accounts::new();
+    let empty = "56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421";
+    let hex = |b: Hash| b.iter().map(|x| format!("{x:02x}")).collect::<String>();
+    assert_eq!(hex(run(&accounts).unwrap()), empty);
+    let a = Account {
+        nonce: 2,
+        ..Default::default()
+    };
+    let b = Account {
+        balance: word(7),
+        ..Default::default()
+    };
+    accounts.insert(address(1), a.clone());
+    let single = run(&accounts).unwrap();
+    assert_ne!(hex(single), empty);
+    accounts.insert(address(2), b.clone());
+    let pair = run(&accounts).unwrap();
+    assert_ne!(pair, single);
+    assert_eq!(
+        run(&[(address(2), b), (address(1), a)].into()).unwrap(),
+        pair
+    );
+    accounts
+        .get_mut(&address(1))
+        .unwrap()
+        .storage
+        .insert(word(9), word(99));
+    assert_ne!(run(&accounts).unwrap(), pair);
+    accounts.get_mut(&address(1)).unwrap().storage.clear();
+    accounts.remove(&address(2));
+    assert_eq!(run(&accounts).unwrap(), single);
+}

@@ -64,6 +64,7 @@ function glue(language, cwd, files) {
 }
 const lines = (rows) => rows.map((r) => JSON.stringify(r.input) + "\n").join("")
 export async function verify(product, report, flags = {}) {
+  assert(!report.testsOnly, "Tests-only preparation cannot verify a VM")
   const start = performance.now(),
     { workDir: cwd, files } = report,
     commands = adapter(product.language)

@@ -1,0 +1,27 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/stack.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::stack as run;
+#[test]
+fn push_dup_swap_bounds() {
+    let mut p = ports();
+    p.forks = |_, _, op| Some(if op == 0x5f { 2 } else { 3 });
+    let mut h = host(&p);
+    let mut f = frame(3, vec![]);
+    run(&mut h, &mut f, 0x61, word(0xab00)).unwrap();
+    assert_eq!((f.stack, f.gas), (vec![word(0xab00)], 0));
+    for (op, n) in [(0x8f, 15), (0x9f, 16), (0x50, 0)] {
+        let mut f = frame(50, vec![word(1); n]);
+        assert_eq!(run(&mut h, &mut f, op, word(0)), Err("underflow"));
+    }
+    let mut f = frame(40, vec![word(123); 1024]);
+    assert_eq!(run(&mut h, &mut f, 0x60, word(4)), Err("overflow"));
+    assert_eq!(f.stack, vec![word(123); 1024]);
+    let mut f = frame(6, (1..=17).map(word).collect());
+    run(&mut h, &mut f, 0x9f, word(0)).unwrap();
+    assert_eq!((f.stack[0], f.stack[16]), (word(17), word(1)));
+    run(&mut h, &mut f, 0x8f, word(0)).unwrap();
+    assert_eq!(f.stack.last(), Some(&word(2)));
+}

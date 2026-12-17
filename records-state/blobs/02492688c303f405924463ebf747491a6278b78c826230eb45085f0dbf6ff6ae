@@ -1,0 +1,11 @@
+# Dispatch
+
+Define a common dispatch port. Keep the original byte PC available in every mode.
+
+[interpreter](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/interpreter.py) · [test_all_opcodes](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_all_opcodes.py) · [test_dynamic_jump](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/frontier/opcodes/test_dynamic_jump.py)
+
+# Mini · direct bytecode interpreter
+
+Follow [Guillotine Mini](https://github.com/evmts/guillotine-mini/tree/c2fed4b3061f6626e73ac26eeedcaf2fba8b286f/src). Optimize for legibility and a small, portable embed. Execute the original byte stream one opcode at a time with an explicit PC. Precompute only legal jump destinations. No instruction cache, JIT or fused execution. Fetch immediate bytes only for executed PUSH instructions. Make the hot loop easy to single-step.
+
+Check short code, unreachable malformed bytes and thousands of loop iterations without host stack growth. Compare a deterministic pre-op trace against the scheduled backend.

@@ -1,0 +1,15 @@
+# Delegation
+
+Define authorization processing order, delegation indicators and execution contexts.
+
+[eoa_delegation](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/eoa_delegation.py) · [test_calls](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip7702_set_code_tx/test_calls.py)
+
+# EIP-7702 · Set Code for EOAs
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7702) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7702.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip7702_set_code_tx)
+
+Owner `delegation` · Profile `prague`
+
+Use signed authorizations with bad chain, nonce, duplicate and empty target. Follow one delegation hop only.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

@@ -52,7 +52,14 @@ The first command replays verified records and compiles a fresh release binary. 
 
 ## Can it pass Ethereum state tests in ten minutes?
 
-That is a target. The recorded kernels cannot execute state tests. For a focused generation plan, run `node factory.mjs plan --product products/rust-state.json --cold`. The [shared Rust interfaces](prompts/ports/rust-complete.md) expose 23 independent test requests, each followed by its implementation. The full Rust plan exposes 34 pairs. Both still require real authoring and conformance work.
+That is a target. The recorded kernels cannot execute state tests. For the direct Rust state interpreter, Smithers reuses [23 starter test modules](records-state/manifest.json) against [shared Rust interfaces](prompts/ports/rust-complete.md). That leaves 23 independent implementation requests ready together, down from 46 total requests without records.
+
+```sh
+node factory.mjs build --product products/rust-state.json --tests-only
+node factory.mjs plan --product products/rust-state.json
+```
+
+The first command materializes tests and interfaces without invoking an agent. The second shows the remaining work. Use `--cold` on the plan to inspect both stages. The tests compile and reject broken implementations. A complete VM and a passing Ethereum suite still require real authoring and conformance work.
 
 The [ten-minute benchmark](docs/build.md#ten-minute-benchmark) pins inputs, checks case counts, runs state batches in parallel and rejects a missed deadline. A kernel pass, a partial fixture set and a full Ethereum conformance result are separate claims.
 

@@ -1,0 +1,21 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/blobs.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::blobs as run;
+#[test]
+fn reject_incomplete_or_unbound_point_evaluations() {
+    let p = ports();
+    let mut h = host(&p);
+    h.fork = Fork::Cancun;
+    for n in [0, 191, 193] {
+        assert!(run(&mut h, &vec![0; n]).is_err());
+    }
+    let mut bytes = [0u8; 192];
+    bytes[0] = 1;
+    // Invalid versioned hash, commitment and proof cannot yield FIELD_ELEMENTS_PER_BLOB.
+    assert!(run(&mut h, &bytes).is_err());
+    bytes[0] = 2;
+    assert!(run(&mut h, &bytes).is_err());
+}

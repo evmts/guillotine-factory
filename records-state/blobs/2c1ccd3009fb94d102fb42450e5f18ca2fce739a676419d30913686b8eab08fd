@@ -1,0 +1,55 @@
+# Storage
+
+Describe persistent storage, refunds, fork-specific gas and access warmth. Transient storage has a separate owner.
+
+[storage](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/instructions/storage.py) · [test_sstore_combinations](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/istanbul/eip2200_net_gas_metering/test_sstore_combinations.py) · [test_basic_tload](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip1153_tstore/test_basic_tload.py)
+
+# EIP-1283 · Net gas metering for SSTORE without dirty maps
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-1283) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-1283.md)
+
+Owner `storage` · Profile `constantinople`
+
+Check original/current/new slot triples and refund changes in Constantinople. Disable this rule again at Petersburg.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-2200 · Structured Definitions for Net Gas Metering
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-2200) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-2200.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/istanbul/eip2200_net_gas_metering)
+
+Owner `storage` · Profile `istanbul`
+
+Enforce the 2300-gas sentry, dirty-slot net metering and reset-to-original refunds within nested journals.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-2929 · Gas cost increases for state access opcodes
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-2929) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-2929.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/berlin/eip2929_gas_cost_increases)
+
+Owner `storage` · Profile `berlin`
+
+Distinguish warm and cold accounts and slots. Revert child warming while preserving preexisting warm keys.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-3529 · Reduction in refunds
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-3529) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-3529.md)
+
+Owner `storage` · Profile `london`
+
+Apply the one-fifth refund cap and remove SELFDESTRUCT refunds. Test a dirty slot cleared then restored.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-3651 · Warm COINBASE
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-3651) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-3651.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/shanghai/eip3651_warm_coinbase)
+
+Owner `storage` · Profile `shanghai`
+
+Include coinbase in the transaction warm set only at Shanghai. Compare two consecutive accesses.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

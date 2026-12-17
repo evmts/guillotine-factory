@@ -53,7 +53,7 @@ export function entryDigestOf(entry) {
 }
 
 // One local Smithers SQLite store (Journal + StepCache) + content-addressed ArtifactStore per run.
-export function openStoreLayer(root) {
+export function openStoreLayer(root, memoryArtifacts = false) {
   mkdirSync(root, { recursive: true, mode: 0o700 })
   const db = Layer.provideMerge(
     DurableWriter.layer(),
@@ -64,9 +64,11 @@ export function openStoreLayer(root) {
   const withAllSchemas = Layer.provideMerge(StepCacheMigrations.layer, withJournalSchema)
   const journal = SqlJournal.layer({ capacity: 256, overflow: "reject" }).pipe(Layer.provide(withAllSchemas))
   const cache = CacheStore.layer.pipe(Layer.provide(withAllSchemas))
-  const artifacts = ArtifactStore.layerFileSystem({ directory: join(root, "artifacts") }).pipe(
-    Layer.provide(Layer.merge(NodeFileSystem.layer, NodePath.layer)),
-  )
+  const artifacts = memoryArtifacts
+    ? ArtifactStore.layerMemory
+    : ArtifactStore.layerFileSystem({ directory: join(root, "artifacts") }).pipe(
+        Layer.provide(Layer.merge(NodeFileSystem.layer, NodePath.layer)),
+      )
   return Layer.mergeAll(journal, cache, artifacts, Digest.layerWebCrypto, db)
 }
 

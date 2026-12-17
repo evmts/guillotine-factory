@@ -1,0 +1,65 @@
+# Blobs
+
+Define versioned hashes, blob gas accounting, fee evolution and KZG point evaluation.
+
+[point_evaluation](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/precompiled_contracts/point_evaluation.py) · [test_blob_txs](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip4844_blobs/test_blob_txs.py) · [test_blobgasfee_opcode](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip7516_blobgasfee/test_blobgasfee_opcode.py) · [test_blob_base_fee](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7918_blob_reserve_price/test_blob_base_fee.py)
+
+# EIP-4844 · Shard Blob Transactions
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-4844) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-4844.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip4844_blobs)
+
+Owner `blobs` · Profile `cancun`
+
+Validate nonempty versioned hashes and fee coverage. Test BLOBHASH out of range and point-evaluation proofs.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7516 · BLOBBASEFEE instruction
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7516) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7516.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/cancun/eip7516_blobgasfee)
+
+Owner `blobs` · Profile `cancun`
+
+BLOBBASEFEE must use excess blob gas and the fork-specific schedule. Test below and above a price increase.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7594 · PeerDAS - Peer Data Availability Sampling
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7594) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7594.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7594_peerdas)
+
+Owner `blobs` · Profile `osaka`
+
+Verify sidecar-independent execution behavior with identical versioned hashes. Keep sampling in the consensus adapter.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7691 · Blob throughput increase
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7691) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7691.md)
+
+Owner `blobs` · Profile `prague`
+
+Choose target and maximum blob counts from the schedule. Test maximum plus one and parent excess carry.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7892 · Blob Parameter Only Hardforks
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7892) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7892.md)
+
+Owner `blobs` · Profile `osaka`
+
+Apply independent timestamped blob schedule changes with the same opcode table. Test either side of each boundary.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7918 · Blob base fee bounded by execution cost
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7918) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7918.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7918_blob_reserve_price)
+
+Owner `blobs` · Profile `osaka`
+
+Check the execution-cost bound on blob pricing using parent base fee, both branches and rounding boundaries.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

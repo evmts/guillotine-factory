@@ -1,0 +1,41 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/blocks.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::blocks as run;
+#[test]
+fn invalid_second_transaction_rolls_back_first() {
+    let mut p = isolated();
+    p.transactions = |h, tx| {
+        if tx.nonce != 0 {
+            return Err("nonce");
+        }
+        h.state.accounts.entry(tx.sender).or_default().nonce = 1;
+        Ok(Receipt {
+            status: Exit::Return(vec![]),
+            gas_used: 21000,
+            logs: vec![],
+            root: [0; 32],
+            logs_hash: [0; 32],
+        })
+    };
+    p.trie = |_| Ok([0; 32]);
+    let mut h = host(&p);
+    h.fork = Fork::London;
+    let first = Tx {
+        sender: address(55),
+        to: Some(address(56)),
+        gas_limit: 21000,
+        ..Default::default()
+    };
+    let block = Block {
+        env: h.env.clone(),
+        txs: vec![first.clone(), Tx { nonce: 9, ..first }],
+        withdrawals: vec![],
+        header_rlp: vec![],
+    };
+    assert!(run(&mut h, &block).is_err());
+    assert!(!h.state.accounts.contains_key(&address(55)));
+    assert!(h.state.logs.is_empty());
+}

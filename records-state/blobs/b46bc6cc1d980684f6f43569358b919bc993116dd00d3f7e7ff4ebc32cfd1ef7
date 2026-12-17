@@ -1,0 +1,15 @@
+# Journal
+
+Describe nested account snapshots, touched and warm sets, refunds, deletion and transaction finalization.
+
+[state_tracker](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/state_tracker.py) · [interpreter](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/interpreter.py) · [test_call](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/berlin/eip2929_gas_cost_increases/test_call.py)
+
+# EIP-161 · State trie clearing (invariant-preserving alternative)
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-161) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-161.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/spurious_dragon/eip161_state_trie_clearing)
+
+Owner `journal` · Profile `spurious_dragon`
+
+Delete touched empty accounts only at finalization. Revert an inner touch and compare state roots.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

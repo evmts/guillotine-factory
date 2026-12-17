@@ -1,0 +1,36 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/transient.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::transient as run;
+#[test]
+fn transient_slots_follow_storage_owner_and_revert() {
+    let mut p = isolated();
+    p.forks = |_, _, _| Some(100);
+    let mut h = host(&p);
+    let z = word(0);
+    let mut f = frame(500, vec![z]);
+    run(&mut h, &mut f, 0x5c, z).unwrap();
+    assert_eq!(f.stack, vec![z]);
+    let mark = (p.journal)(&mut h, Change::Checkpoint).unwrap();
+    f.stack = vec![word(42), z];
+    run(&mut h, &mut f, 0x5d, z).unwrap();
+    let mut sibling = frame(100, vec![z]);
+    run(&mut h, &mut sibling, 0x5c, z).unwrap();
+    assert_eq!(sibling.stack, [word(42)]);
+    let mut other = frame(100, vec![z]);
+    other.address = address(99);
+    run(&mut h, &mut other, 0x5c, z).unwrap();
+    assert_eq!(other.stack, [z]);
+    (p.journal)(&mut h, Change::Revert(mark)).unwrap();
+    assert!(h.state.transient.is_empty());
+    f.read_only = true;
+    f.stack = vec![word(4), z];
+    assert_eq!(run(&mut h, &mut f, 0x5d, z), Err("static"));
+    f.read_only = false;
+    f.gas = 99;
+    f.stack = vec![z];
+    assert_eq!(run(&mut h, &mut f, 0x5c, z), Err("out_of_gas"));
+    assert!(host(&p).state.transient.is_empty());
+}

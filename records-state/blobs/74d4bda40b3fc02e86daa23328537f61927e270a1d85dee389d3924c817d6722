@@ -1,0 +1,55 @@
+# Curves
+
+Specify point and scalar encodings, group checks and gas by curve operation.
+
+[alt_bn128](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/precompiled_contracts/alt_bn128.py) · [p256verify](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/src/ethereum/forks/osaka/vm/precompiled_contracts/p256verify.py) · [test_ecpairing](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip197_ec_pairing/test_ecpairing.py) · [test_bls12_g1add](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip2537_bls_12_381_precompiles/test_bls12_g1add.py) · [test_eip_mainnet](https://github.com/ethereum/execution-specs/blob/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7951_p256verify_precompiles/test_eip_mainnet.py)
+
+# EIP-196 · Precompiled contracts for addition and scalar multiplication on the elliptic curve alt_bn128
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-196) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-196.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip196_ec_add_mul)
+
+Owner `curves` · Profile `byzantium`
+
+Test infinity, truncated inputs, an out-of-field coordinate, a valid sum and scalar multiplication against official vectors.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-197 · Precompiled contracts for optimal ate pairing check on the elliptic curve alt_bn128
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-197) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-197.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/byzantium/eip197_ec_pairing)
+
+Owner `curves` · Profile `byzantium`
+
+Test empty input, one complete pairing and a nonmultiple of 192 bytes. Separate false from decoding failure.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-1108 · Reduce alt_bn128 precompile gas costs
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-1108) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-1108.md)
+
+Owner `curves` · Profile `istanbul`
+
+Check updated addition, multiplication and pairing prices independently at exact gas and one less.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-2537 · Precompile for BLS12-381 curve operations
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-2537) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-2537.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/prague/eip2537_bls_12_381_precompiles)
+
+Owner `curves` · Profile `prague`
+
+Verify the seven BLS12-381 operations with official vectors. Reject noncanonical padding and disallowed subgroup inputs.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.
+
+# EIP-7951 · Precompile for secp256r1 Curve Support
+
+[Proposal](https://eips.ethereum.org/EIPS/eip-7951) · [Pinned revision](https://github.com/ethereum/EIPs/blob/03339b653f312e688e106058f2fbffacfde95839/EIPS/eip-7951.md) · [Fixtures](https://github.com/ethereum/execution-specs/tree/7577049e27dc1fb9bd1ea645e5df1cb584c72a50/tests/osaka/eip7951_p256verify_precompiles)
+
+Owner `curves` · Profile `osaka`
+
+Compare P256VERIFY at address 0x100 on valid, invalid, malformed-length and off-curve vectors. Distinguish empty output from the success word.
+
+Keep activation in the fork rules. Run the same input with this rule enabled and disabled. Record the first observable difference or explain why the VM trace must remain identical.

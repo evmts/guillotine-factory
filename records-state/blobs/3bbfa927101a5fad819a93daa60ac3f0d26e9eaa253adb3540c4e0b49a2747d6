@@ -1,0 +1,69 @@
+#[path = "../src/contracts.rs"]
+mod contracts;
+#[path = "../src/transactions.rs"]
+mod subject;
+use contracts::{harness::*, *};
+use subject::transactions as run;
+#[test]
+fn reject_invalid_envelopes_before_mutation() {
+    let mut p = isolated();
+    p.trie = |_| Ok([0; 32]);
+    p.dispatch = |_, _| panic!("rejected transaction entered execution");
+    let mut h = host(&p);
+    let sender = address(60);
+    h.state.accounts.entry(sender).or_default().balance = word(10000000000);
+    let base = Tx {
+        sender,
+        to: Some(address(61)),
+        gas_limit: 100000,
+        gas_price: word(1),
+        max_fee: word(1),
+        ..Default::default()
+    };
+    for tx in [
+        Tx {
+            chain: Some(word(9)),
+            ..base.clone()
+        },
+        Tx {
+            nonce: 1,
+            ..base.clone()
+        },
+        Tx {
+            gas_limit: (1 << 24) + 1,
+            ..base.clone()
+        },
+        Tx {
+            gas_limit: 20999,
+            ..base.clone()
+        },
+        Tx {
+            kind: 3,
+            to: None,
+            blob_hashes: vec![[1; 32]],
+            blob_fee: word(10),
+            ..base.clone()
+        },
+        Tx {
+            kind: 3,
+            blob_fee: word(10),
+            ..base.clone()
+        },
+        Tx {
+            kind: 3,
+            blob_fee: word(10),
+            blob_hashes: vec![[2; 32]],
+            ..base.clone()
+        },
+        Tx {
+            kind: 4,
+            authorizations: vec![],
+            ..base.clone()
+        },
+    ] {
+        assert!(run(&mut h, &tx).is_err());
+        assert_eq!(h.state.accounts[&sender].nonce, 0);
+        assert_eq!(h.state.accounts[&sender].balance, word(10000000000));
+        assert!(h.state.logs.is_empty());
+    }
+}

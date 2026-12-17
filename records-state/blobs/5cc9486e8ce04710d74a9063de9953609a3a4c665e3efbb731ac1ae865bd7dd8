@@ -1,0 +1,35 @@
+use std::io::Write;
+use std::process::{Command, Stdio};
+#[test]
+fn storage_isolation_revert_and_static_write_through_cli() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_vm"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    // Store 42, SLOAD then RETURN a word. Second request must start empty.
+    for line in [
+        r#"{"code":"602a60005560005460005260206000f3","gas":50000}"#,
+        r#"{"code":"60005460005260206000f3","gas":50000}"#,
+        r#"{"code":"602a60005260206000fd","gas":50000}"#,
+        r#"{"code":"602a600055","gas":50000,"static":true}"#,
+    ] {
+        writeln!(stdin, "{line}").unwrap();
+    }
+    drop(stdin);
+    let result = child.wait_with_output().unwrap();
+    assert!(result.status.success());
+    let text = String::from_utf8(result.stdout).unwrap().replace(' ', "");
+    let rows: Vec<_> = text.lines().collect();
+    assert_eq!(rows.len(), 4);
+    for (i, (status, value)) in [("ok", 42), ("ok", 0), ("revert", 42), ("static", 0)]
+        .into_iter()
+        .enumerate()
+    {
+        assert!(rows[i].contains(&format!("\"status\":\"{status}\"")));
+        if i != 3 {
+            assert!(rows[i].contains(&format!("\"output\":\"{value:064x}\"")))
+        }
+    }
+}
