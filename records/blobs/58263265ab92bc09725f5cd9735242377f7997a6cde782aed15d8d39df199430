@@ -1,0 +1,78 @@
+use crate::contracts::*;
+
+struct Item {
+    pc: usize,
+    op: u8,
+    immediate: Word,
+    next: usize,
+}
+
+fn decode_schedule(code: &[u8]) -> (Vec<Item>, Vec<Option<usize>>) {
+    let mut schedule = Vec::new();
+    let mut dest = vec![None; code.len()];
+    let mut i = 0;
+    while i < code.len() {
+        let pc = i;
+        let op = code[i];
+        if op == 0x5b {
+            dest[pc] = Some(schedule.len())
+        }
+        i += 1;
+        let mut immediate = ZERO;
+        if (0x60..=0x7f).contains(&op) {
+            let n = (op - 0x5f) as usize;
+            let available = n.min(code.len() - i);
+            let mut data = [0; 32];
+            data[..available].copy_from_slice(&code[i..i + available]);
+            immediate = decode(&data[..n]);
+            i += n;
+        }
+        schedule.push(Item {
+            pc,
+            op,
+            immediate,
+            next: i,
+        });
+    }
+    (schedule, dest)
+}
+
+pub fn run(m: &mut Machine, step: Step) -> Vm<()> {
+    let (schedule, dest) = decode_schedule(&m.code);
+    let mut cursor = 0;
+    while let Some(item) = schedule.get(cursor) {
+        if m.halt.is_some() {
+            break;
+        }
+        cursor += 1;
+        m.pc = item.next;
+        if let Some(trace) = &mut m.trace {
+            trace.push(item.pc)
+        }
+        match item.op {
+            0 => break,
+            0x56 | 0x57 => {
+                let unconditional = item.op == 0x56;
+                m.charge(if unconditional { 8 } else { 10 })?;
+                let target = m.pop()?;
+                if unconditional || m.pop()? != ZERO {
+                    cursor = index(target)
+                        .and_then(|p| dest.get(p).copied().flatten())
+                        .ok_or("bad_jump")?;
+                    m.pc = schedule[cursor].pc;
+                }
+            }
+            0x58 => {
+                m.charge(2)?;
+                m.push(word(item.pc as u64))?
+            }
+            0x5a => {
+                m.charge(2)?;
+                m.push(word(m.gas))?
+            }
+            0x5b => m.charge(1)?,
+            op => step(m, op, item.immediate)?,
+        }
+    }
+    Ok(())
+}

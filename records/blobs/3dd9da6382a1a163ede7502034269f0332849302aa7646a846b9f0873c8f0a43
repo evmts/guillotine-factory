@@ -1,0 +1,29 @@
+use crate::contracts::*;
+pub fn handle(m: &mut Machine, op: u8, immediate: Word) -> Vm<bool> {
+    match op {
+        0x50 => {
+            m.charge(2)?;
+            m.pop()?;
+        }
+        0x5f..=0x7f => {
+            if op == 0x5f && !m.eips.contains(&3855) {
+                return Err("invalid");
+            }
+            m.charge(if op == 0x5f { 2 } else { 3 })?;
+            m.push(immediate)?;
+        }
+        0x80..=0x9f => {
+            m.charge(3)?;
+            let depth = usize::from(op & 15) + if op >= 0x90 { 2 } else { 1 };
+            let n = m.stack.len();
+            let i = n.checked_sub(depth).ok_or("underflow")?;
+            if op >= 0x90 {
+                m.stack.swap(i, n - 1)
+            } else {
+                m.push(m.stack[i])?
+            }
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}

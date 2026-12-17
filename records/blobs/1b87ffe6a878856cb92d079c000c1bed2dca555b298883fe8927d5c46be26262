@@ -1,0 +1,21 @@
+use crate::contracts::*;
+pub fn handle(m: &mut Machine, op: u8, _: Word) -> Vm<bool> {
+    if op != 0x5c && op != 0x5d {
+        return Ok(false);
+    }
+    if !m.eips.contains(&1153) {
+        return Err("invalid");
+    }
+    m.charge(100)?;
+    if op == 0x5d && m.read_only {
+        return Err("static");
+    }
+    let slot = m.pop()?;
+    if op == 0x5c {
+        m.push(*m.transient.get(&slot).unwrap_or(&ZERO))?
+    } else {
+        let value = m.pop()?;
+        m.transient.insert(slot, value);
+    }
+    Ok(true)
+}

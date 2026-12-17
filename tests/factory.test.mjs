@@ -161,13 +161,13 @@ test("state gate withholds oracle and rejects missing, corrupt and malformed res
   assert.throws(() => compare(properties(mini), "{}"))
 })
 
-test("eight actual kernels compile and agree including gas, traces, jumps, page crossings and errors", async (t) => {
+test("ten actual kernels compile and agree including gas, traces, jumps, page crossings and errors", async (t) => {
   const root = scratch(t),
     keys = new Set()
   let reference
   for (const architecture of ["mini", "guillotine"])
-    for (const language of ["javascript", "python"])
-      for (const paged of [false, true]) {
+    for (const language of ["javascript", "python", "rust"])
+      for (const paged of language === "rust" ? [false] : [false, true]) {
         const product = { ...mini, language, architecture, choices: paged ? { memory: "paged" } : {} }
         const name = [architecture, language, paged ? "pages" : "linear"].join("-")
         const run = await runFactory({ ...settings, product, outDir: join(root, name) })
@@ -190,6 +190,12 @@ test("eight actual kernels compile and agree including gas, traces, jumps, page 
         t.diagnostic(
           name + " replay " + Math.round(run.elapsedMs) + "ms checks " + Math.round(ci.elapsedMs) + "ms",
         )
+        if (name === "mini-rust-linear") {
+          // Even with parallel authorship a mismatched port must be caught at the join.
+          const path = join(run.workDir, "src/dispatch.rs")
+          writeFileSync(path, readFileSync(path, "utf8").replace("pub fn run(", "pub fn different("))
+          await assert.rejects(execute(run.workDir, adapter(language).compile), /cargo failed/)
+        }
         if (name === "mini-javascript-linear") {
           const mutated = join(run.workDir, "src/arithmetic.mjs")
           writeFileSync(mutated, readFileSync(mutated, "utf8").replace("v = a+b", "v = a-b"))
@@ -203,4 +209,75 @@ test("eight actual kernels compile and agree including gas, traces, jumps, page 
         }
       }
   assert.deepEqual(keys, new Set(Object.keys(readSeedManifest(seedDir).manifest.entries)))
+})
+
+test("Rust packets are available together, with only the shared contract as source input", async (t) => {
+  const product = { ...mini, language: "rust" }
+  const cold = await previewSteps({
+    product,
+    seedDir: scratch(t),
+    expectedSeedDigest: null,
+    author: settings.author,
+  })
+  assert.equal(cold.filter((r) => r.status === "render").length, 18)
+  const packets = cold.filter((r) => r.status === "author")
+  assert.equal(packets.length, 7)
+  for (const row of packets) {
+    assert.deepEqual(row.reads, ["src/contracts.rs", "docs/" + row.id + ".md", "test/" + row.id + ".json"])
+    assert(row.request.prompt.includes("pub type Handler"))
+  }
+  const rows = async (p) => previewSteps({ ...settings, product: p })
+  const before = await rows(product)
+  const after = await rows({ ...product, architecture: "guillotine" })
+  assert.deepEqual(
+    after.filter((r, i) => r.stepKey !== before[i].stepKey).map((r) => r.id),
+    ["dispatch-doc", "dispatch-test", "dispatch"],
+  )
+  const change = await rows({ ...product, choices: { arithmetic: "limbs" } })
+  assert.deepEqual(
+    change.filter((r) => r.status === "author").map((r) => r.id),
+    ["arithmetic"],
+  )
+  assert.equal(change.at(-1).status, "reuse")
+  assert.equal(change.at(-1).stepKey, before.at(-1).stepKey)
+  const complete = makeSteps({ ...full, language: "rust" })
+  assert.equal(complete.find((s) => s.id === "contracts").fixed, undefined)
+  assert(complete.at(-1).dependsOn.includes("dispatch"))
+})
+
+test("Smithers starts all seven Rust authors before any one must return", async (t) => {
+  const root = scratch(t)
+  const agent = join(root, "rendezvous.mjs")
+  // No clocks in the assertion. Each local probe waits for all seven readiness markers.
+  writeFileSync(
+    agent,
+    `#!/usr/bin/env node
+import fs from 'node:fs'
+const root=import.meta.dirname
+let input=''
+for await (const chunk of process.stdin) input+=chunk
+const req=JSON.parse(input)
+fs.writeFileSync(root+'/'+req.id+'.ready','')
+let attempts=0
+const wait=setInterval(()=>{
+  if(fs.readdirSync(root).filter(x=>x.endsWith('.ready')).length===7){
+    clearInterval(wait)
+    console.log('// concurrency probe only')
+  }else if(++attempts>500)process.exit(1)
+},25)
+`,
+    { mode: 0o700 },
+  )
+  const author = authorSettings({ agent, limit: 7, jobs: 7, model: "concurrency-probe" })
+  const result = await runFactory({
+    product: { ...mini, language: "rust" },
+    mode: "record",
+    seedDir: join(root, "empty"),
+    expectedSeedDigest: null,
+    outDir: join(root, "attempt"),
+    author,
+  })
+  assert.equal(result.hits, 0)
+  assert.equal(author.remaining, 0)
+  assert.equal(result.steps.filter((r) => r.model === "concurrency-probe").length, 7)
 })

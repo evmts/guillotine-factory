@@ -95,8 +95,14 @@ export function rules(p) {
 
 export function makeSteps(p) {
   const profile = rules(p),
-    { extension: ext, brief } = adapter(p.language)
+    { extension: ext, brief, kernelContract } = adapter(p.language)
   const full = p.scope === "complete"
+  let ports
+  if (!full && kernelContract === true) {
+    const source = text("ports/" + p.language + ".md")
+    ports = source.match(/```[a-z0-9_]+\n([\s\S]+?)\n```/)?.[1]
+    assert(ports?.trim(), "Missing source block for " + p.language)
+  }
   const lanes = [
     ...kernel,
     ...(full ? complete : []),
@@ -189,18 +195,26 @@ export function makeSteps(p) {
     add(
       id,
       "src/" + id + "." + ext,
-      [...shared, id + "-doc", id + "-test", ...(end ? (full ? [...lanes, "rules"] : lanes) : [])],
+      [...shared, id + "-doc", id + "-test", ...(end && !ports ? (full ? [...lanes, "rules"] : lanes) : [])],
       [
         brief,
         design,
         code?.trim(),
+        ports && !api
+          ? "Use exactly the public signatures in contracts. " +
+            (end
+              ? "Wire modules " +
+                lanes.join(", ") +
+                " against these types. Other modules are being authored concurrently."
+              : "Export the specified entry point.")
+          : "",
         end
           ? "Link all declared modules. At runtime default eips to the eips array in rules.json relative to the working directory. Export run via the CLI."
           : "Stay within this module. No imports from peers other than contracts.",
       ]
         .filter(Boolean)
         .join("\n\n"),
-      undefined,
+      api && ports ? ports + "\n" : undefined,
       true,
     )
   }

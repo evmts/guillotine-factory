@@ -1,6 +1,6 @@
 # Building a variant
 
-Use a trusted checkout with Node 24, Bun 1.4.5 and Python 3.9 or newer. Run from the repository root.
+Use a trusted checkout with Node 24, Bun 1.4.5 and Python 3.9 or newer. For Rust and the full matrix, put stable Rust and Cargo on PATH (tested with 1.99). Run from the repository root.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -22,13 +22,27 @@ Copy a product JSON file or pass flags. Each comma-separated list flag replaces 
 | --- | --- |
 | scope | `kernel` for a portable bytecode frame or `complete` for the architecture including transactions, state and host services. Select in the product file. |
 | architecture | `--architecture mini` streams bytes. `--architecture guillotine` decodes a schedule with original PCs. |
-| language | `--language python` or `javascript` for verified kernels. Go, Rust and Zig have starting adapters requiring authoring. |
+| language | `--language python` or `javascript` for verified kernels with both memory choices. Rust supports linear memory with both dispatch strategies. Go and Zig have starting adapters requiring authoring. |
 | fork | `--fork cancun`. See [the ordered fork list](../factory/prompts.mjs) and [EIP registry](../prompts/eips.json). The table models the upstream project's choices, including proposals. It is not a mainnet release calendar. |
 | enable, disable | `--disable 3855,5656` is a custom experiment. Kernel gates cover 140, 145, 160, 1153, 3855, 5656 and 7939. The generated history table preserves original activation boundaries. Overrides affect the selected default set only. |
 | choices | `--choice memory=paged` adds [one decision](../prompts/decisions/memory/paged.md) to the memory lane. JSON equivalent `"choices":{"memory":"paged"}`. Multiple choices use commas. |
 | options | Complete only. `--options fusion,jit,parallel,trace,abi,wasm,chains,rollups,devtools,proofs,network`. Fusion and JIT require scheduled execution. Rollups require chains. Developer tools require tracing. Experimental pq requires bogota. |
 
 For a custom memory policy, write prompts/decisions/memory/my_policy.md. Specify invariants and failure cases. Add independent tests to the owned Markdown vectors and to factory/checks.mjs where appropriate. Use `--choice memory=my_policy`. To add another language, start with a [language brief](../prompts/languages), choose a lowercase ID, define a file extension and compile, run, unit and state argv arrays. Specify a module ABI, toolchain, numeric safety and tests. The first JSON fence is executable configuration. Add any required manifest or test layout support to factory/ci.mjs and factory/prompts.mjs. A language brief alone does not guarantee a working port.
+
+## Parallel kernel authorship
+
+The [Rust contract](../prompts/ports/rust.md) fixes the shared machine, word representation, faults and function signatures. It contains no opcode handlers. To see the seven ready requests with no cache or model call, run this after compilation.
+
+```sh
+node factory.mjs plan --cold --language rust --packets .vibe/rust-requests
+```
+
+The graph renders 18 local files including the contract and executable vectors. Once a module has its contract, document and vectors, it can start immediately. CLI integration only needs the stable signatures. The flow joins at compilation. A changed handler that violates a signature fails the build. A change to the shared source invalidates all seven consumers. To change just one implementation, put a decision in that lane, for example `--language rust --choice arithmetic=limbs`.
+
+In the local CLI author mode, fixed-contract kernels default to seven concurrent calls. Use `--jobs` to lower this. Other profiles default to four. The total call ceiling still comes from `--limit`. Interactive agents can answer the ready packets in any order. A complete profile still generates the broader host API before its consumers and integrates against their source.
+
+To opt another kernel adapter in, set `"kernelContract":true` in its configuration and add prompts/ports/LANGUAGE.md. The first fenced source block is the authoritative contracts module. Include all handler, dispatch and CLI conventions inside that block. Ensure its language can compile each consumer independently of peer implementations. Keep the fallback when these interfaces cannot be fixed. Add a compile failure control and a cross-language differential test before trusting the port.
 
 ## Author an unrecorded step
 

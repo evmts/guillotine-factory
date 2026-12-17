@@ -401,6 +401,107 @@
       },
       "entryDigest": "239d0f744c4140c7aff0e9fb7423f4e96a86936dea4f3d57146267deca160981"
     },
+    "key1_0f230a9313898d9237bbc5f781ff9037cf06a0371d67d1def2c317880d0c3dcc": {
+      "stepKey": "key1_0f230a9313898d9237bbc5f781ff9037cf06a0371d67d1def2c317880d0c3dcc",
+      "stepId": "integration",
+      "action": "Guillotine/integration",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 24,
+      "createdAtMs": 1797485289582,
+      "outputs": [
+        {
+          "path": "src/integration.rs",
+          "sha256": "2ad724c0553f9a758d4ae9339256aea384cb382bdfc96d4af7a21944e2973b91"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_0f230a9313898d9237bbc5f781ff9037cf06a0371d67d1def2c317880d0c3dcc",
+        "stepId": "integration",
+        "action": "Guillotine/integration",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "b6afb0039e207f4190efdfa418453bcaf4edc840044c4c224da9b882e4762ece",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "91e7c6657dd2beaf5cd605cfcd38210c2368f9dfe92fe7c416e464df6966f6a9",
+        "inputs": [
+          {
+            "path": "docs/integration.md",
+            "sha256": "e680cd62c18a528f9a02301aa8f0d55b6df05ff24734c8415e18daad07461404"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/integration.json",
+            "sha256": "6f3224f1b584fedfc3dbf1a329c30e9ce1f32e57ad7fcbe753ad4d911ebdb72b"
+          }
+        ],
+        "evidenceDigest": "017a06e3e5f23c578c5c1e7142a76c194144683f3b05641dc4d795d5ba2a076f",
+        "receiptDigest": "20ee075bc6f3615979d0b042b8079dbbcf84840d60dd0b90f9db9b4ca92796b7",
+        "recipeDigest": "f00bbf7516a32d95d64191c043f9258bcfd945b9af54ae840448d1b21afb421f",
+        "outputsDigest": "5d0b35d865ac98b83fe285103f738fd39941cb559f4c619a69e51443644c209c"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/integration",
+          "model": "codex-session",
+          "promptSha256": "b6afb0039e207f4190efdfa418453bcaf4edc840044c4c224da9b882e4762ece",
+          "taskSha256": "91e7c6657dd2beaf5cd605cfcd38210c2368f9dfe92fe7c416e464df6966f6a9",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/integration.md",
+              "sha256": "e680cd62c18a528f9a02301aa8f0d55b6df05ff24734c8415e18daad07461404"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/integration.json",
+              "sha256": "6f3224f1b584fedfc3dbf1a329c30e9ce1f32e57ad7fcbe753ad4d911ebdb72b"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/integration.rs",
+              "sha256": "2ad724c0553f9a758d4ae9339256aea384cb382bdfc96d4af7a21944e2973b91"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "f00bbf7516a32d95d64191c043f9258bcfd945b9af54ae840448d1b21afb421f",
+          "outputsDigest": "5d0b35d865ac98b83fe285103f738fd39941cb559f4c619a69e51443644c209c",
+          "receiptDigest": "20ee075bc6f3615979d0b042b8079dbbcf84840d60dd0b90f9db9b4ca92796b7"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/integration.rs",
+            "sha256": "2ad724c0553f9a758d4ae9339256aea384cb382bdfc96d4af7a21944e2973b91"
+          }
+        ],
+        "effectiveOutputsDigest": "5d0b35d865ac98b83fe285103f738fd39941cb559f4c619a69e51443644c209c",
+        "status": "unverified",
+        "evidenceDigest": "017a06e3e5f23c578c5c1e7142a76c194144683f3b05641dc4d795d5ba2a076f"
+      },
+      "entryDigest": "969437665f77e9a15839f463d45963cd0c91aa0e66097eb64443de8bc17feb08"
+    },
     "key1_115a38c641fbb1aee0d4b8adf700d10d4e5a7c2da55d4c9122cb9e6cd66f9860": {
       "stepKey": "key1_115a38c641fbb1aee0d4b8adf700d10d4e5a7c2da55d4c9122cb9e6cd66f9860",
       "stepId": "integration",
@@ -1185,6 +1286,107 @@
       },
       "entryDigest": "b61ef1a6d189948d3e44a516c04a4212748e2bd011bcf7e686e38cbc9425c39a"
     },
+    "key1_29ce227448e922798af0354bd9216e93f7b4a8595afc9add2fcc6f51c93e3ede": {
+      "stepKey": "key1_29ce227448e922798af0354bd9216e93f7b4a8595afc9add2fcc6f51c93e3ede",
+      "stepId": "transient",
+      "action": "Guillotine/transient",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 22,
+      "createdAtMs": 1797485289580,
+      "outputs": [
+        {
+          "path": "src/transient.rs",
+          "sha256": "1b87ffe6a878856cb92d079c000c1bed2dca555b298883fe8927d5c46be26262"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_29ce227448e922798af0354bd9216e93f7b4a8595afc9add2fcc6f51c93e3ede",
+        "stepId": "transient",
+        "action": "Guillotine/transient",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "e8ccec7bc433b21d9adc5be531927b96aa983a0282b9ddfad74d979486847387",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "0133c440898baf9cd11bada0f26179f0c12a27cfeef56c3b6823efd3d67bc626",
+        "inputs": [
+          {
+            "path": "docs/transient.md",
+            "sha256": "a95ed6a0cf78079790310cc516d699099c6dbd8d7b6fd88af24a1171ad85a01e"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/transient.json",
+            "sha256": "6ccba7cc389b5628d0eaaee1890a206e26e5bc1c5a57ae8add81e04ce6182c30"
+          }
+        ],
+        "evidenceDigest": "dba535510675f767eb06acd0c9d50d3408cb6e358ff4ccabe561bb176aa79e49",
+        "receiptDigest": "98b7fc44d367f0bb9df5b6a9ee7c1dc07116dbce52b601cb1cee97d9fcf33a4d",
+        "recipeDigest": "99a45523b214c97eb98d5465ee6c680ed45d225d94d474d30afd460a8acf40e0",
+        "outputsDigest": "998cab32fe6151b1fcf5968528942d413603473b30f2a46259a08274b4c8ef21"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/transient",
+          "model": "codex-session",
+          "promptSha256": "e8ccec7bc433b21d9adc5be531927b96aa983a0282b9ddfad74d979486847387",
+          "taskSha256": "0133c440898baf9cd11bada0f26179f0c12a27cfeef56c3b6823efd3d67bc626",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/transient.md",
+              "sha256": "a95ed6a0cf78079790310cc516d699099c6dbd8d7b6fd88af24a1171ad85a01e"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/transient.json",
+              "sha256": "6ccba7cc389b5628d0eaaee1890a206e26e5bc1c5a57ae8add81e04ce6182c30"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/transient.rs",
+              "sha256": "1b87ffe6a878856cb92d079c000c1bed2dca555b298883fe8927d5c46be26262"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "99a45523b214c97eb98d5465ee6c680ed45d225d94d474d30afd460a8acf40e0",
+          "outputsDigest": "998cab32fe6151b1fcf5968528942d413603473b30f2a46259a08274b4c8ef21",
+          "receiptDigest": "98b7fc44d367f0bb9df5b6a9ee7c1dc07116dbce52b601cb1cee97d9fcf33a4d"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/transient.rs",
+            "sha256": "1b87ffe6a878856cb92d079c000c1bed2dca555b298883fe8927d5c46be26262"
+          }
+        ],
+        "effectiveOutputsDigest": "998cab32fe6151b1fcf5968528942d413603473b30f2a46259a08274b4c8ef21",
+        "status": "unverified",
+        "evidenceDigest": "dba535510675f767eb06acd0c9d50d3408cb6e358ff4ccabe561bb176aa79e49"
+      },
+      "entryDigest": "ca20b414217d37863d76dfc579d8d8116ab8f0ed53e8524a5c30e2bc8b0f3f0b"
+    },
     "key1_2f11f56e7fcaae1086e845d182e687d5ee06c757e81e1c15421e6043ccb82506": {
       "stepKey": "key1_2f11f56e7fcaae1086e845d182e687d5ee06c757e81e1c15421e6043ccb82506",
       "stepId": "bits",
@@ -1944,6 +2146,208 @@
         "evidenceDigest": "a4943a67e4fb5e2d5ac32d5bee62d3173c3e41f1f8c90604511414bfb334b5b3"
       },
       "entryDigest": "b1e48a4083310fa3590fd34a66cd70a3dee1da4c1b1d052480be4131bd9efcdb"
+    },
+    "key1_5d4bae0904ed0d67c5c547998f838969b4861c86a0e48f68e833d5dea7e5fe12": {
+      "stepKey": "key1_5d4bae0904ed0d67c5c547998f838969b4861c86a0e48f68e833d5dea7e5fe12",
+      "stepId": "memory",
+      "action": "Guillotine/memory",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 18,
+      "createdAtMs": 1797485289576,
+      "outputs": [
+        {
+          "path": "src/memory.rs",
+          "sha256": "c2ca505057851a42ce186b9ccd9cfe5dd5b01f8add935770fb441f499eb0e2d5"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_5d4bae0904ed0d67c5c547998f838969b4861c86a0e48f68e833d5dea7e5fe12",
+        "stepId": "memory",
+        "action": "Guillotine/memory",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "4f08c27ffd0e8a0528967209227d0de7f55d981d416d7e5e420e77fc459b4a90",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "9988fe7dbbf77bc0807429e9479710fcc0d17b93fe90fd3fefd5b33acd52a0ad",
+        "inputs": [
+          {
+            "path": "docs/memory.md",
+            "sha256": "b25038acffb90d7dd1e4bfa6350fb5d9dbedaf1610acfdadc5bb0dc372e28b87"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/memory.json",
+            "sha256": "ba21c39a1ff71202fd76ab11294264c1b49a89b64ee64cc6998974d80c670805"
+          }
+        ],
+        "evidenceDigest": "a861e74ebe4512b1918dd3ff63de0d479ab546fe022ccd16d4bd5bc5d9091467",
+        "receiptDigest": "39ac22d9c170256872c5a77c2cbe67cf248d76f9dd081bb157d3fd0337551e86",
+        "recipeDigest": "fbc9c8efce9a3937047cd17c8bc6dab0c2c4b715ec0f9b0dc2d18146e95daae6",
+        "outputsDigest": "89863547375f788c3b587f4eb0a0ec617bc3cee96137b184a79ae48e052f67c5"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/memory",
+          "model": "codex-session",
+          "promptSha256": "4f08c27ffd0e8a0528967209227d0de7f55d981d416d7e5e420e77fc459b4a90",
+          "taskSha256": "9988fe7dbbf77bc0807429e9479710fcc0d17b93fe90fd3fefd5b33acd52a0ad",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/memory.md",
+              "sha256": "b25038acffb90d7dd1e4bfa6350fb5d9dbedaf1610acfdadc5bb0dc372e28b87"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/memory.json",
+              "sha256": "ba21c39a1ff71202fd76ab11294264c1b49a89b64ee64cc6998974d80c670805"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/memory.rs",
+              "sha256": "c2ca505057851a42ce186b9ccd9cfe5dd5b01f8add935770fb441f499eb0e2d5"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "fbc9c8efce9a3937047cd17c8bc6dab0c2c4b715ec0f9b0dc2d18146e95daae6",
+          "outputsDigest": "89863547375f788c3b587f4eb0a0ec617bc3cee96137b184a79ae48e052f67c5",
+          "receiptDigest": "39ac22d9c170256872c5a77c2cbe67cf248d76f9dd081bb157d3fd0337551e86"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/memory.rs",
+            "sha256": "c2ca505057851a42ce186b9ccd9cfe5dd5b01f8add935770fb441f499eb0e2d5"
+          }
+        ],
+        "effectiveOutputsDigest": "89863547375f788c3b587f4eb0a0ec617bc3cee96137b184a79ae48e052f67c5",
+        "status": "unverified",
+        "evidenceDigest": "a861e74ebe4512b1918dd3ff63de0d479ab546fe022ccd16d4bd5bc5d9091467"
+      },
+      "entryDigest": "b5147f49b294a199260ab361e66c89f33bb261929bd67fe241f7953eb77c7c98"
+    },
+    "key1_6160c112f15d0b1d7af948b555ea18e799f997f921dd259ff1b6626685cd989b": {
+      "stepKey": "key1_6160c112f15d0b1d7af948b555ea18e799f997f921dd259ff1b6626685cd989b",
+      "stepId": "dispatch",
+      "action": "Guillotine/dispatch",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/0c4e1c3ba190f0ccddca00e10c867763827727c298ab12f6f83f28215a5a9874",
+      "recordedEventSeq": 24,
+      "createdAtMs": 1797485312435,
+      "outputs": [
+        {
+          "path": "src/dispatch.rs",
+          "sha256": "58263265ab92bc09725f5cd9735242377f7997a6cde782aed15d8d39df199430"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_6160c112f15d0b1d7af948b555ea18e799f997f921dd259ff1b6626685cd989b",
+        "stepId": "dispatch",
+        "action": "Guillotine/dispatch",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "594a50f1bd84a3c2fd9a1d926ec6cdc10efc63cb8843bd281be22ba7474fea16",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "467b7648f5cfc4c83de61e02af732684a008e99ca9eb26b8eefe08aa32457872",
+        "inputs": [
+          {
+            "path": "docs/dispatch.md",
+            "sha256": "c86770e55c8e1d6cd43674a485134fffc0cd223437ea1889c9942dda3241ee34"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/dispatch.json",
+            "sha256": "e40856f3d58f1de8e5541a2f5b7a995b2f3a4e134ff0508cd16b5dc6c62c27bf"
+          }
+        ],
+        "evidenceDigest": "977967066de446d66cc6470facfadbcf27ffa3934b6aa4f9dd925cb94ba07708",
+        "receiptDigest": "ab983d595884776e723f030436158a21dfe96ea6387a00f0cc5e35dc61daa83e",
+        "recipeDigest": "e1015c3016ee27f792956fcd1ec6ff9c86c8e01b990056600757653fc30abe28",
+        "outputsDigest": "5817a4591db88ed5c6f2ff149a3584f78882b5c99528dee80c372cc5e12c0c8c"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-716e1fc4-1881-497a-86a9-306d0db7b346",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-716e1fc4-1881-497a-86a9-306d0db7b346",
+          "action": "Guillotine/dispatch",
+          "model": "codex-session",
+          "promptSha256": "594a50f1bd84a3c2fd9a1d926ec6cdc10efc63cb8843bd281be22ba7474fea16",
+          "taskSha256": "467b7648f5cfc4c83de61e02af732684a008e99ca9eb26b8eefe08aa32457872",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/dispatch.md",
+              "sha256": "c86770e55c8e1d6cd43674a485134fffc0cd223437ea1889c9942dda3241ee34"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/dispatch.json",
+              "sha256": "e40856f3d58f1de8e5541a2f5b7a995b2f3a4e134ff0508cd16b5dc6c62c27bf"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/dispatch.rs",
+              "sha256": "58263265ab92bc09725f5cd9735242377f7997a6cde782aed15d8d39df199430"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-716e1fc4-1881-497a-86a9-306d0db7b346",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "e1015c3016ee27f792956fcd1ec6ff9c86c8e01b990056600757653fc30abe28",
+          "outputsDigest": "5817a4591db88ed5c6f2ff149a3584f78882b5c99528dee80c372cc5e12c0c8c",
+          "receiptDigest": "ab983d595884776e723f030436158a21dfe96ea6387a00f0cc5e35dc61daa83e"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/dispatch.rs",
+            "sha256": "58263265ab92bc09725f5cd9735242377f7997a6cde782aed15d8d39df199430"
+          }
+        ],
+        "effectiveOutputsDigest": "5817a4591db88ed5c6f2ff149a3584f78882b5c99528dee80c372cc5e12c0c8c",
+        "status": "unverified",
+        "evidenceDigest": "977967066de446d66cc6470facfadbcf27ffa3934b6aa4f9dd925cb94ba07708"
+      },
+      "entryDigest": "71d97fbbb54a30c66e77e94af79d1b60f7275a10f8c3026f57f98dae5e506a4d"
     },
     "key1_62dac98e66b050acbf7c25198aad7294ec0350376f1fbe045ea0d4eb76b00391": {
       "stepKey": "key1_62dac98e66b050acbf7c25198aad7294ec0350376f1fbe045ea0d4eb76b00391",
@@ -3232,6 +3636,107 @@
       },
       "entryDigest": "f3039b68b21b2b6863754986db0263488bba1e860f17d7bb72ba5f8071db04ca"
     },
+    "key1_99fbd9414fbb907a9da53d7310e1cfe4b1f15ba70cd833d03c9dee66f8557959": {
+      "stepKey": "key1_99fbd9414fbb907a9da53d7310e1cfe4b1f15ba70cd833d03c9dee66f8557959",
+      "stepId": "dispatch",
+      "action": "Guillotine/dispatch",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 23,
+      "createdAtMs": 1797485289581,
+      "outputs": [
+        {
+          "path": "src/dispatch.rs",
+          "sha256": "7f4ed57918e8b42f27920744965ef6fcd6284d860cd8735fcf8471ab61057556"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_99fbd9414fbb907a9da53d7310e1cfe4b1f15ba70cd833d03c9dee66f8557959",
+        "stepId": "dispatch",
+        "action": "Guillotine/dispatch",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "f2f81162b888587f650d08432e80976a7f7fecd3fc0067cd62debefe41d4520c",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "467b7648f5cfc4c83de61e02af732684a008e99ca9eb26b8eefe08aa32457872",
+        "inputs": [
+          {
+            "path": "docs/dispatch.md",
+            "sha256": "068a52edf5238918a13b82d179c484f7e912f55dd4a3db467e5703993d1edb32"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/dispatch.json",
+            "sha256": "e40856f3d58f1de8e5541a2f5b7a995b2f3a4e134ff0508cd16b5dc6c62c27bf"
+          }
+        ],
+        "evidenceDigest": "6bee28a8b2e1b9245d2b7e34ef88308b1211d999ea0f431bbfed8498f7247e11",
+        "receiptDigest": "24f378043eda400196200f520ee5c38e09d11f8d26feb07754df4f3d6bdcc4de",
+        "recipeDigest": "a648a8e46f1cecff1b5122f7b55457c0bc096370cac6aaa565160c7f789034ad",
+        "outputsDigest": "7cc457b1c2b1c26d5cb393c5c62879ea1484991febbca29167fc212fb3a78901"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/dispatch",
+          "model": "codex-session",
+          "promptSha256": "f2f81162b888587f650d08432e80976a7f7fecd3fc0067cd62debefe41d4520c",
+          "taskSha256": "467b7648f5cfc4c83de61e02af732684a008e99ca9eb26b8eefe08aa32457872",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/dispatch.md",
+              "sha256": "068a52edf5238918a13b82d179c484f7e912f55dd4a3db467e5703993d1edb32"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/dispatch.json",
+              "sha256": "e40856f3d58f1de8e5541a2f5b7a995b2f3a4e134ff0508cd16b5dc6c62c27bf"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/dispatch.rs",
+              "sha256": "7f4ed57918e8b42f27920744965ef6fcd6284d860cd8735fcf8471ab61057556"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "a648a8e46f1cecff1b5122f7b55457c0bc096370cac6aaa565160c7f789034ad",
+          "outputsDigest": "7cc457b1c2b1c26d5cb393c5c62879ea1484991febbca29167fc212fb3a78901",
+          "receiptDigest": "24f378043eda400196200f520ee5c38e09d11f8d26feb07754df4f3d6bdcc4de"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/dispatch.rs",
+            "sha256": "7f4ed57918e8b42f27920744965ef6fcd6284d860cd8735fcf8471ab61057556"
+          }
+        ],
+        "effectiveOutputsDigest": "7cc457b1c2b1c26d5cb393c5c62879ea1484991febbca29167fc212fb3a78901",
+        "status": "unverified",
+        "evidenceDigest": "6bee28a8b2e1b9245d2b7e34ef88308b1211d999ea0f431bbfed8498f7247e11"
+      },
+      "entryDigest": "c59fa09707f88ec05099976eb80879d389a6498d567f4d590fdc49acaebda4af"
+    },
     "key1_a1f06450dbfcb690fa72ed277713e819a0aebdf33728941e1f57a22a99ad69a8": {
       "stepKey": "key1_a1f06450dbfcb690fa72ed277713e819a0aebdf33728941e1f57a22a99ad69a8",
       "stepId": "contracts-test",
@@ -3465,6 +3970,107 @@
         "evidenceDigest": "a076804421a5b99f7272c1e15675a07c96288129fd7d285294f26ed72c5d2f0e"
       },
       "entryDigest": "c3483e95b0536076c957a0e6f2d577425e3a970b45c660c87a0d1a811fb2d2a4"
+    },
+    "key1_ab768ce51d40e187dec473785142ab75d732e213693033b595ce0a6fa98269a5": {
+      "stepKey": "key1_ab768ce51d40e187dec473785142ab75d732e213693033b595ce0a6fa98269a5",
+      "stepId": "bits",
+      "action": "Guillotine/bits",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 21,
+      "createdAtMs": 1797485289570,
+      "outputs": [
+        {
+          "path": "src/bits.rs",
+          "sha256": "35e9692d4448494efe0f5f83e2608a6c6cfd976618e4db57f5d2f0d7af1c1b95"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_ab768ce51d40e187dec473785142ab75d732e213693033b595ce0a6fa98269a5",
+        "stepId": "bits",
+        "action": "Guillotine/bits",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "1ee164b93871a1dfe91e7905a034878de114082bf5a0271802b0147341c628b2",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "62832b8eac1015d47b0d7564bcc7e14f0bb635aaf86bc285d57ed71d6e2e52a4",
+        "inputs": [
+          {
+            "path": "docs/bits.md",
+            "sha256": "f36b35074e840cd87b7fb83d5b94aea68c30d478c2fb2eb59ffc39b12041b214"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/bits.json",
+            "sha256": "ce9c8ebe927d5cdfffc5c56b90707760aadfc4f9512b1944d4338109c18964b8"
+          }
+        ],
+        "evidenceDigest": "83db6699342da51123eef7fc1ead0007b2c9bb7773c488e8ffbf48246c702bf1",
+        "receiptDigest": "086721b177f30d145c04fa52f789c992f54eb6f454a0f49cfe9e4bf0c30e9d26",
+        "recipeDigest": "200135c54e3cf0601bed1296980be91a0b87e649c58c388fc726f2c797ba170d",
+        "outputsDigest": "d3e8cd5060a1f58c6408c25127a1f91403434cdae62da742cc133cc82c017dce"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/bits",
+          "model": "codex-session",
+          "promptSha256": "1ee164b93871a1dfe91e7905a034878de114082bf5a0271802b0147341c628b2",
+          "taskSha256": "62832b8eac1015d47b0d7564bcc7e14f0bb635aaf86bc285d57ed71d6e2e52a4",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/bits.md",
+              "sha256": "f36b35074e840cd87b7fb83d5b94aea68c30d478c2fb2eb59ffc39b12041b214"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/bits.json",
+              "sha256": "ce9c8ebe927d5cdfffc5c56b90707760aadfc4f9512b1944d4338109c18964b8"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/bits.rs",
+              "sha256": "35e9692d4448494efe0f5f83e2608a6c6cfd976618e4db57f5d2f0d7af1c1b95"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "200135c54e3cf0601bed1296980be91a0b87e649c58c388fc726f2c797ba170d",
+          "outputsDigest": "d3e8cd5060a1f58c6408c25127a1f91403434cdae62da742cc133cc82c017dce",
+          "receiptDigest": "086721b177f30d145c04fa52f789c992f54eb6f454a0f49cfe9e4bf0c30e9d26"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/bits.rs",
+            "sha256": "35e9692d4448494efe0f5f83e2608a6c6cfd976618e4db57f5d2f0d7af1c1b95"
+          }
+        ],
+        "effectiveOutputsDigest": "d3e8cd5060a1f58c6408c25127a1f91403434cdae62da742cc133cc82c017dce",
+        "status": "unverified",
+        "evidenceDigest": "83db6699342da51123eef7fc1ead0007b2c9bb7773c488e8ffbf48246c702bf1"
+      },
+      "entryDigest": "c670a4504a06f27e6ecb45b9629a736eda13549c96ea50a1eac7dab703f2bf53"
     },
     "key1_b362e97aaa1d88c7bea646d788644666c40127187c88cfca023cdaec8cff16ed": {
       "stepKey": "key1_b362e97aaa1d88c7bea646d788644666c40127187c88cfca023cdaec8cff16ed",
@@ -3934,6 +4540,107 @@
       },
       "entryDigest": "27ec7abd8051a1f6fa14a3975303ce86eaee16867f0f0b51a88d42b0b48acba9"
     },
+    "key1_cdd9028dc7268bc14e777a4cb3fcdfa374ce0954860966059accd704e665942e": {
+      "stepKey": "key1_cdd9028dc7268bc14e777a4cb3fcdfa374ce0954860966059accd704e665942e",
+      "stepId": "stack",
+      "action": "Guillotine/stack",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 19,
+      "createdAtMs": 1797485289571,
+      "outputs": [
+        {
+          "path": "src/stack.rs",
+          "sha256": "3dd9da6382a1a163ede7502034269f0332849302aa7646a846b9f0873c8f0a43"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_cdd9028dc7268bc14e777a4cb3fcdfa374ce0954860966059accd704e665942e",
+        "stepId": "stack",
+        "action": "Guillotine/stack",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "88fe83373f7145a24b9317a6d15007f5b7055034f1808cb7f995a75b05da0e39",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "2fd596920b2f220e8cbcbd455c138c97ee9432942451ead3db16f09c82b3ebab",
+        "inputs": [
+          {
+            "path": "docs/stack.md",
+            "sha256": "588ebdd72cf3acd691d3f2ba26fcdf3ee06faf5945635fc75d0d65717556b0e8"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/stack.json",
+            "sha256": "dcdbc0edeb10016edea28f73d4ac78faecaf9d5fc82cf7075048eed0f04cf00b"
+          }
+        ],
+        "evidenceDigest": "cb782c6fed375346d708c4a7f7d0bceddf62bb37555926711f61185763013f63",
+        "receiptDigest": "6489d7fd7dd0ec477ec64835b092739c516953664dc33c77661a51e629a99cb1",
+        "recipeDigest": "9f6709555f908160d8660444e421a051cff8c9927053ea3be63a56934dbca76e",
+        "outputsDigest": "6ce13bf61aade6d0a5de5e3db0f443e1cecd61f85a2f93cb52533b245df75cdf"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/stack",
+          "model": "codex-session",
+          "promptSha256": "88fe83373f7145a24b9317a6d15007f5b7055034f1808cb7f995a75b05da0e39",
+          "taskSha256": "2fd596920b2f220e8cbcbd455c138c97ee9432942451ead3db16f09c82b3ebab",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/stack.md",
+              "sha256": "588ebdd72cf3acd691d3f2ba26fcdf3ee06faf5945635fc75d0d65717556b0e8"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/stack.json",
+              "sha256": "dcdbc0edeb10016edea28f73d4ac78faecaf9d5fc82cf7075048eed0f04cf00b"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/stack.rs",
+              "sha256": "3dd9da6382a1a163ede7502034269f0332849302aa7646a846b9f0873c8f0a43"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "9f6709555f908160d8660444e421a051cff8c9927053ea3be63a56934dbca76e",
+          "outputsDigest": "6ce13bf61aade6d0a5de5e3db0f443e1cecd61f85a2f93cb52533b245df75cdf",
+          "receiptDigest": "6489d7fd7dd0ec477ec64835b092739c516953664dc33c77661a51e629a99cb1"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/stack.rs",
+            "sha256": "3dd9da6382a1a163ede7502034269f0332849302aa7646a846b9f0873c8f0a43"
+          }
+        ],
+        "effectiveOutputsDigest": "6ce13bf61aade6d0a5de5e3db0f443e1cecd61f85a2f93cb52533b245df75cdf",
+        "status": "unverified",
+        "evidenceDigest": "cb782c6fed375346d708c4a7f7d0bceddf62bb37555926711f61185763013f63"
+      },
+      "entryDigest": "0ee3179dcb65fad5f8e7e4d675a73780c2b7e13fa191ae017e70b0f79f4da0eb"
+    },
     "key1_d096f1a4c229f11b1e32669815053338942be706ddf335bf981dfc238a0bba70": {
       "stepKey": "key1_d096f1a4c229f11b1e32669815053338942be706ddf335bf981dfc238a0bba70",
       "stepId": "transient",
@@ -4205,6 +4912,107 @@
       },
       "entryDigest": "024ecdaed4fa09cf0b2739740b4a5fc26257b93113675860fdbed459f2c3dbbf"
     },
+    "key1_da01f81f68b294da903d206cd3226beafcf39d7287f378a41d96565aedc0a05f": {
+      "stepKey": "key1_da01f81f68b294da903d206cd3226beafcf39d7287f378a41d96565aedc0a05f",
+      "stepId": "arithmetic",
+      "action": "Guillotine/arithmetic",
+      "language": "rust",
+      "provider": "interactive",
+      "model": "codex-session",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 20,
+      "createdAtMs": 1797485289575,
+      "outputs": [
+        {
+          "path": "src/arithmetic.rs",
+          "sha256": "c89d8c639064688769724c8378a508b750177dc6bdce20a96b6f0012ddc8bf0d"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_da01f81f68b294da903d206cd3226beafcf39d7287f378a41d96565aedc0a05f",
+        "stepId": "arithmetic",
+        "action": "Guillotine/arithmetic",
+        "language": "rust",
+        "provider": "interactive",
+        "model": "codex-session",
+        "tools": [],
+        "promptSha256": "76a1081067c5a88dae67d630b7ed940b7dd503ae3af1a8a28fd37c8aa0eeec68",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "a9126b36dc2d2713a83d735d30303bd79a7631b3b1f455154c3e9699e51ecdcc",
+        "inputs": [
+          {
+            "path": "docs/arithmetic.md",
+            "sha256": "0902e847d75a37c515ace094b4ceddef323004554ae7c21e1d500f015a7a340e"
+          },
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          },
+          {
+            "path": "test/arithmetic.json",
+            "sha256": "ac248a508f348548a34a715de552ac7c223de239005465817239c108cab3c68b"
+          }
+        ],
+        "evidenceDigest": "62341e9e5f183359766c2c03e00cd056acc40eed2520ec8841825502a5914a28",
+        "receiptDigest": "83eec85a6e155e1c8e163f6774009aa23a40f3e2c6def39bbfc02ecc754da477",
+        "recipeDigest": "52fb36ca7e243727e074c9a908985dc12b56554cb9fdcf6406e6903e2d576d59",
+        "outputsDigest": "93e0cb99ccf0d7cf40797571b959524837805e7f489ac8f5d9a6ab6cfddc4c02"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/arithmetic",
+          "model": "codex-session",
+          "promptSha256": "76a1081067c5a88dae67d630b7ed940b7dd503ae3af1a8a28fd37c8aa0eeec68",
+          "taskSha256": "a9126b36dc2d2713a83d735d30303bd79a7631b3b1f455154c3e9699e51ecdcc",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/arithmetic.md",
+              "sha256": "0902e847d75a37c515ace094b4ceddef323004554ae7c21e1d500f015a7a340e"
+            },
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            },
+            {
+              "path": "test/arithmetic.json",
+              "sha256": "ac248a508f348548a34a715de552ac7c223de239005465817239c108cab3c68b"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/arithmetic.rs",
+              "sha256": "c89d8c639064688769724c8378a508b750177dc6bdce20a96b6f0012ddc8bf0d"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "52fb36ca7e243727e074c9a908985dc12b56554cb9fdcf6406e6903e2d576d59",
+          "outputsDigest": "93e0cb99ccf0d7cf40797571b959524837805e7f489ac8f5d9a6ab6cfddc4c02",
+          "receiptDigest": "83eec85a6e155e1c8e163f6774009aa23a40f3e2c6def39bbfc02ecc754da477"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/arithmetic.rs",
+            "sha256": "c89d8c639064688769724c8378a508b750177dc6bdce20a96b6f0012ddc8bf0d"
+          }
+        ],
+        "effectiveOutputsDigest": "93e0cb99ccf0d7cf40797571b959524837805e7f489ac8f5d9a6ab6cfddc4c02",
+        "status": "unverified",
+        "evidenceDigest": "62341e9e5f183359766c2c03e00cd056acc40eed2520ec8841825502a5914a28"
+      },
+      "entryDigest": "c15d1af62ed97d5d9db0c458cb8b027821c221626e7ad0ab10915bac4d8041a1"
+    },
     "key1_db2dd703a9e9769c0799c6d3899ff77e56a7120d31f34a966a10db34c41d510d": {
       "stepKey": "key1_db2dd703a9e9769c0799c6d3899ff77e56a7120d31f34a966a10db34c41d510d",
       "stepId": "stack",
@@ -4305,6 +5113,99 @@
         "evidenceDigest": "c9c401c22c5665292a0c310d72c1c606de1ab199a20e0962f0fd90d5e13ea9e3"
       },
       "entryDigest": "29107bd194e28e337919170ccc034834bc650bf5ba77df693caf870f442e06f0"
+    },
+    "key1_dc74981dd084fde3c5de76ecf1b9985fdc432392f818ad4c13961c830dff69c5": {
+      "stepKey": "key1_dc74981dd084fde3c5de76ecf1b9985fdc432392f818ad4c13961c830dff69c5",
+      "stepId": "contracts",
+      "action": "Guillotine/contracts",
+      "language": "rust",
+      "provider": "local",
+      "model": "markdown-v1",
+      "tools": [],
+      "recordedRunId": "flows.companion/generation/d00628c9b57b1c0ae6908d2394c0e202936f90c52b9458f60acfb4c70f37cf13",
+      "recordedEventSeq": 2,
+      "createdAtMs": 1797485289416,
+      "outputs": [
+        {
+          "path": "src/contracts.rs",
+          "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+        }
+      ],
+      "meta": {
+        "stepKey": "key1_dc74981dd084fde3c5de76ecf1b9985fdc432392f818ad4c13961c830dff69c5",
+        "stepId": "contracts",
+        "action": "Guillotine/contracts",
+        "language": "rust",
+        "provider": "local",
+        "model": "markdown-v1",
+        "tools": [],
+        "promptSha256": "d13bc0020c31722335c5e1546b49ab744a0376a1aefd0492db23d92a401a29ea",
+        "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+        "taskSha256": "25feddaea5dc6a606ca814a66a48b634ab69a4910c872f0da1d284d2648e0b2a",
+        "inputs": [
+          {
+            "path": "docs/contracts.md",
+            "sha256": "149e12768468e74faf25a1b21b15cc8bf4c63dd9cadb88a853f24264a1c5f0b5"
+          },
+          {
+            "path": "test/contracts.json",
+            "sha256": "64bb3930667ff7762fbf0055fc5eaadd922ab22fde9e04a368502e011e2216a8"
+          }
+        ],
+        "evidenceDigest": "4f3b4047a0b0030ad4f7dbebd562e6b6a4f6770d0617e04e5d5f377e36985a3d",
+        "receiptDigest": "28a4af7ccec797c997f8e65800e702d5cadbee8fdd60438eb6d91374a09c7ced",
+        "recipeDigest": "41acc81969d7e77daa0f017a0b6c7e1be637e178fb9268b5f35a33f4c5403199",
+        "outputsDigest": "64eaaefa9b00b95403d260aff7cd98b173200686c2cd8eeb60e23d759a426652"
+      },
+      "evidence": {
+        "version": 1,
+        "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+        "generation": {
+          "version": 1,
+          "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+          "action": "Guillotine/contracts",
+          "model": "markdown-v1",
+          "promptSha256": "d13bc0020c31722335c5e1546b49ab744a0376a1aefd0492db23d92a401a29ea",
+          "taskSha256": "25feddaea5dc6a606ca814a66a48b634ab69a4910c872f0da1d284d2648e0b2a",
+          "systemSha256": "050f9de20cab18bbac4f2f2e4f653e4c3f30f7db149d9ae227c146bfeed7f32c",
+          "inputs": [
+            {
+              "path": "docs/contracts.md",
+              "sha256": "149e12768468e74faf25a1b21b15cc8bf4c63dd9cadb88a853f24264a1c5f0b5"
+            },
+            {
+              "path": "test/contracts.json",
+              "sha256": "64bb3930667ff7762fbf0055fc5eaadd922ab22fde9e04a368502e011e2216a8"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "src/contracts.rs",
+              "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+            }
+          ],
+          "origin": {
+            "executionId": "guillotine-rust-512c010f-0c02-49b3-b77e-d720480550ba",
+            "reused": false,
+            "priorReceiptDigest": null
+          },
+          "recipeDigest": "41acc81969d7e77daa0f017a0b6c7e1be637e178fb9268b5f35a33f4c5403199",
+          "outputsDigest": "64eaaefa9b00b95403d260aff7cd98b173200686c2cd8eeb60e23d759a426652",
+          "receiptDigest": "28a4af7ccec797c997f8e65800e702d5cadbee8fdd60438eb6d91374a09c7ced"
+        },
+        "repairs": [],
+        "checks": [],
+        "effectiveOutputs": [
+          {
+            "path": "src/contracts.rs",
+            "sha256": "3118a56cf615d5b3468ae474f9da53823d8b5937e960ef9ad2a63d13461306ab"
+          }
+        ],
+        "effectiveOutputsDigest": "64eaaefa9b00b95403d260aff7cd98b173200686c2cd8eeb60e23d759a426652",
+        "status": "unverified",
+        "evidenceDigest": "4f3b4047a0b0030ad4f7dbebd562e6b6a4f6770d0617e04e5d5f377e36985a3d"
+      },
+      "entryDigest": "17e4686f484788a8a62fa4ee15865ae198abde38479226975fc25bf6fd4f2420"
     },
     "key1_e10d0b85c0f7e4b4ea07cc1bf3af3ce57f847fbd468915c966b79e121e4cef0e": {
       "stepKey": "key1_e10d0b85c0f7e4b4ea07cc1bf3af3ce57f847fbd468915c966b79e121e4cef0e",

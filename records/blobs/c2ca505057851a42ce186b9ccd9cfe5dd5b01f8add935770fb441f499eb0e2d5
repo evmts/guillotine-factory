@@ -1,0 +1,96 @@
+use crate::contracts::*;
+fn bound(x: Word) -> Vm<usize> {
+    // No non-empty allocation this large fits in a 30M gas frame.
+    index(x).filter(|&i| i <= 32_000_000).ok_or("out_of_gas")
+}
+fn cost(w: usize) -> u64 {
+    let w = w as u64;
+    w * 3 + w * w / 512
+}
+fn expand(m: &mut Machine, end: usize) -> Vm<()> {
+    let words = end.div_ceil(32);
+    if words > m.memory.len() / 32 {
+        m.charge(cost(words) - cost(m.memory.len() / 32))?;
+        m.memory.resize(words * 32, 0);
+    }
+    Ok(())
+}
+fn copy(dest: &mut [u8], src: &[u8], at: Word) {
+    dest.fill(0);
+    if let Some(from) = index(at).and_then(|n| src.get(n..)) {
+        let n = dest.len().min(from.len());
+        dest[..n].copy_from_slice(&from[..n]);
+    }
+}
+pub fn handle(m: &mut Machine, op: u8, _: Word) -> Vm<bool> {
+    match op {
+        0x35 => {
+            m.charge(3)?;
+            let mut buf = [0; 32];
+            let pos = m.pop()?;
+            copy(&mut buf, &m.data, pos);
+            m.push(decode(&buf))?;
+        }
+        0x36 | 0x38 | 0x59 => {
+            m.charge(2)?;
+            let len = match op {
+                0x36 => m.data.len(),
+                0x38 => m.code.len(),
+                _ => m.memory.len(),
+            };
+            m.push(word(len as u64))?;
+        }
+        0x51..=0x53 => {
+            m.charge(3)?;
+            let i = bound(m.pop()?)?;
+            expand(m, i + if op == 0x53 { 1 } else { 32 })?;
+            if op == 0x51 {
+                m.push(decode(&m.memory[i..i + 32]))?
+            } else {
+                let value = m.pop()?;
+                if op == 0x52 {
+                    m.memory[i..i + 32].copy_from_slice(&encode(value))
+                } else {
+                    m.memory[i] = value[0] as u8
+                }
+            }
+        }
+        0x37 | 0x39 | 0x5e => {
+            if op == 0x5e && !m.eips.contains(&5656) {
+                return Err("invalid");
+            }
+            let (dest, src, n) = (m.pop()?, m.pop()?, bound(m.pop()?)?);
+            m.charge(3 + 3 * n.div_ceil(32) as u64)?;
+            if n == 0 {
+                return Ok(true);
+            }
+            let dst = bound(dest)?;
+            if op == 0x5e {
+                let at = bound(src)?;
+                expand(m, at.max(dst) + n)?;
+                m.memory.copy_within(at..at + n, dst);
+            } else {
+                expand(m, dst + n)?;
+                copy(
+                    &mut m.memory[dst..dst + n],
+                    if op == 0x37 { &m.data } else { &m.code },
+                    src,
+                );
+            }
+        }
+        0xf3 | 0xfd => {
+            if op == 0xfd && !m.eips.contains(&140) {
+                return Err("invalid");
+            }
+            let (at, n) = (m.pop()?, bound(m.pop()?)?);
+            if n != 0 {
+                let i = bound(at)?;
+                expand(m, i + n)?;
+                m.output = m.memory[i..i + n].to_vec();
+            }
+            m.halt = Some(if op == 0xf3 { "ok" } else { "revert" });
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}

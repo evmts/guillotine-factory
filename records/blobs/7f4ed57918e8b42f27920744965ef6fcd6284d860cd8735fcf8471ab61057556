@@ -1,0 +1,50 @@
+use crate::contracts::*;
+fn width(op: u8) -> usize {
+    if (0x60..=0x7f).contains(&op) {
+        (op - 0x5f) as usize
+    } else {
+        0
+    }
+}
+pub fn run(m: &mut Machine, step: Step) -> Vm<()> {
+    let mut jumps = vec![false; m.code.len()];
+    let mut i = 0;
+    while i < m.code.len() {
+        jumps[i] = m.code[i] == 0x5b;
+        i += 1 + width(m.code[i]);
+    }
+    while m.halt.is_none() && m.pc < m.code.len() {
+        let pc = m.pc;
+        let op = m.code[pc];
+        if let Some(trace) = &mut m.trace {
+            trace.push(pc)
+        }
+        m.pc += 1;
+        match op {
+            0 => break,
+            0x56 | 0x57 => {
+                m.charge(if op == 0x56 { 8 } else { 10 })?;
+                let target = m.pop()?;
+                if op == 0x56 || m.pop()? != ZERO {
+                    m.pc = index(target)
+                        .filter(|&i| jumps.get(i) == Some(&true))
+                        .ok_or("bad_jump")?;
+                }
+            }
+            0x58 | 0x5a => {
+                m.charge(2)?;
+                m.push(word(if op == 0x58 { pc as u64 } else { m.gas }))?
+            }
+            0x5b => m.charge(1)?,
+            _ => {
+                let n = width(op);
+                let mut bytes = [0; 32];
+                let available = n.min(m.code.len() - m.pc);
+                bytes[..available].copy_from_slice(&m.code[m.pc..m.pc + available]);
+                m.pc += n;
+                step(m, op, if n == 0 { ZERO } else { decode(&bytes[..n]) })?;
+            }
+        }
+    }
+    Ok(())
+}

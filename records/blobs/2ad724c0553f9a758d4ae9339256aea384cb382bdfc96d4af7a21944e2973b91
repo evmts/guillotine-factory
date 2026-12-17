@@ -1,0 +1,194 @@
+mod arithmetic;
+mod bits;
+mod contracts;
+mod dispatch;
+mod memory;
+mod stack;
+mod transient;
+use contracts::*;
+use std::fmt::Write;
+use std::io::{self, BufRead};
+
+fn step(m: &mut Machine, op: u8, arg: Word) -> Vm<()> {
+    let handlers: [Handler; 5] = [
+        stack::handle,
+        arithmetic::handle,
+        bits::handle,
+        memory::handle,
+        transient::handle,
+    ];
+    for handler in handlers {
+        if handler(m, op, arg)? {
+            return Ok(());
+        }
+    }
+    Err("invalid")
+}
+
+// Read the flat JSON request vocabulary without a dependency or build script.
+struct Reader<'a>(&'a str);
+impl<'a> Reader<'a> {
+    fn eat(&mut self, s: &str) -> bool {
+        self.0 = self.0.trim_start();
+        if let Some(rest) = self.0.strip_prefix(s) {
+            self.0 = rest;
+            true
+        } else {
+            false
+        }
+    }
+    fn string(&mut self) -> Option<&'a str> {
+        if !self.eat("\"") {
+            return None;
+        }
+        let (value, rest) = self.0.split_once('"')?;
+        self.0 = rest;
+        Some(value)
+    }
+    fn number(&mut self) -> Option<u64> {
+        self.0 = self.0.trim_start();
+        let n = self.0.bytes().take_while(u8::is_ascii_digit).count();
+        let (digits, rest) = self.0.split_at(n);
+        if digits.starts_with('0') && n > 1 {
+            return None;
+        }
+        self.0 = rest;
+        digits.parse().ok()
+    }
+    fn boolean(&mut self) -> Option<bool> {
+        if self.eat("true") {
+            Some(true)
+        } else if self.eat("false") {
+            Some(false)
+        } else {
+            None
+        }
+    }
+    fn list(&mut self) -> Option<Vec<u64>> {
+        if !self.eat("[") {
+            return None;
+        }
+        let mut values = Vec::new();
+        if self.eat("]") {
+            return Some(values);
+        }
+        loop {
+            values.push(self.number()?);
+            if self.eat("]") {
+                return Some(values);
+            }
+            if !self.eat(",") {
+                return None;
+            }
+        }
+    }
+    fn bytes(&mut self) -> Option<Vec<u8>> {
+        let hex = self.string()?;
+        if hex.len() > 2097152 || hex.len() % 2 != 0 || !hex.is_ascii() {
+            return None;
+        }
+        hex.as_bytes()
+            .chunks_exact(2)
+            .map(|b| {
+                let hi = (b[0] as char).to_digit(16)?;
+                let lo = (b[1] as char).to_digit(16)?;
+                Some((hi * 16 + lo) as u8)
+            })
+            .collect()
+    }
+    fn machine(&mut self, defaults: &[u64]) -> Option<Machine> {
+        if !self.eat("{") {
+            return None;
+        }
+        let mut m = Machine {
+            eips: defaults.to_vec(),
+            ..Default::default()
+        };
+        let mut seen = Vec::new();
+        loop {
+            let key = self.string()?;
+            if seen.contains(&key) || !self.eat(":") {
+                return None;
+            }
+            seen.push(key);
+            match key {
+                "gas" => {
+                    m.gas = self.number()?;
+                    if m.gas > 30_000_000 {
+                        return None;
+                    }
+                }
+                "data" => m.data = self.bytes()?,
+                "code" => m.code = self.bytes()?,
+                "eips" => m.eips = self.list()?,
+                "static" => m.read_only = self.boolean()?,
+                "trace" => m.trace = self.boolean()?.then(Vec::new),
+                _ => return None,
+            }
+            if self.eat("}") {
+                break;
+            }
+            if !self.eat(",") {
+                return None;
+            }
+        }
+        if !self.0.trim().is_empty() || !seen.contains(&"gas") || !seen.contains(&"code") {
+            return None;
+        }
+        Some(m)
+    }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    let mut s = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        write!(s, "{b:02x}").unwrap()
+    }
+    s
+}
+fn execute(line: &str, defaults: &[u64]) -> String {
+    let Some(mut m) = Reader(line).machine(defaults) else {
+        return r#"{"status":"invalid","gas":0,"stack":[],"output":""}"#.into();
+    };
+    let run: Run = dispatch::run;
+    let status = match run(&mut m, step) {
+        Ok(()) => m.halt.unwrap_or("ok"),
+        Err(fault) => {
+            m.gas = 0;
+            m.stack.clear();
+            m.output.clear();
+            fault
+        }
+    };
+    let stack: Vec<_> = m
+        .stack
+        .iter()
+        .map(|x| {
+            if *x == ZERO {
+                "0".to_string()
+            } else {
+                hex(&encode(*x)).trim_start_matches('0').to_owned()
+            }
+        })
+        .collect();
+    let trace = m
+        .trace
+        .map(|t| format!(",\"trace\":{t:?}"))
+        .unwrap_or_default();
+    format!(
+        r#"{{"status":"{status}","gas":{},"stack":{stack:?},"output":"{}"{trace}}}"#,
+        m.gas,
+        hex(&m.output)
+    )
+}
+fn main() -> io::Result<()> {
+    let rules = std::fs::read_to_string("rules.json")?;
+    let (_, tail) = rules.split_once("\"eips\"").expect("missing rule set");
+    let mut input = Reader(tail);
+    assert!(input.eat(":"));
+    let defaults = input.list().expect("invalid rule set");
+    for line in io::stdin().lock().lines() {
+        println!("{}", execute(&line?, &defaults));
+    }
+    Ok(())
+}

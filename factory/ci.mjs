@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto"
 import { execFile } from "node:child_process"
 import { readFileSync, writeFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
+import { homedir } from "node:os"
 import assert from "node:assert/strict"
 import { verification, FACTORY_VERSION } from "../dist/Guillotine.js"
 import { freshFlowMemoryLayer } from "./engine.mjs"
@@ -21,6 +22,8 @@ export function execute(cwd, [command, ...args], input = "") {
       GOTOOLCHAIN: "local",
       GOPROXY: "off",
       CARGO_NET_OFFLINE: "true",
+      // Cargo commonly resolves through a rustup shim. Keep build HOME and Cargo state isolated.
+      ...(command === "cargo" ? { RUSTUP_HOME: process.env.RUSTUP_HOME ?? join(homedir(), ".rustup") } : {}),
     }
     const p = execFile(
       command,

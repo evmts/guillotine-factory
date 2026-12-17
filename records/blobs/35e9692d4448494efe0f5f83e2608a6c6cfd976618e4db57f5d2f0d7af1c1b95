@@ -1,0 +1,61 @@
+use crate::contracts::*;
+fn shift(x: Word, n: usize, left: bool, sign: bool) -> Word {
+    let mut result = ZERO;
+    for i in 0usize..256 {
+        let bit = if left { i.checked_sub(n) } else { Some(i + n) };
+        if bit
+            .filter(|&p| p < 256)
+            .map_or(sign, |p| x[p / 64] >> (p % 64) & 1 == 1)
+        {
+            result[i / 64] |= 1u64 << (i % 64);
+        }
+    }
+    result
+}
+pub fn handle(m: &mut Machine, op: u8, _: Word) -> Vm<bool> {
+    if !(0x10..=0x1e).contains(&op) {
+        return Ok(false);
+    }
+    if op >= 0x1b && !m.eips.contains(&(if op == 0x1e { 7939 } else { 145 })) {
+        return Err("invalid");
+    }
+    m.charge(if op == 0x1e { 5 } else { 3 })?;
+    let a = m.pop()?;
+    let b = if matches!(op, 0x15 | 0x19 | 0x1e) {
+        ZERO
+    } else {
+        m.pop()?
+    };
+    let n = index(a).unwrap_or(256).min(256);
+    let v = match op {
+        0x10..=0x13 => {
+            let mut order = a.iter().rev().cmp(b.iter().rev());
+            if op >= 0x12 && signed(a) != signed(b) {
+                order = order.reverse()
+            }
+            word(
+                (if op % 2 == 0 {
+                    order.is_lt()
+                } else {
+                    order.is_gt()
+                }) as u64,
+            )
+        }
+        0x14 | 0x15 => word((a == b) as u64),
+        0x16 => std::array::from_fn(|i| a[i] & b[i]),
+        0x17 => std::array::from_fn(|i| a[i] | b[i]),
+        0x18 => std::array::from_fn(|i| a[i] ^ b[i]),
+        0x19 => a.map(|x| !x),
+        0x1a => word(encode(b).get(n).copied().unwrap_or(0) as u64),
+        0x1b..=0x1d => shift(b, n, op == 0x1b, op == 0x1d && signed(b)),
+        _ => word(
+            a.iter()
+                .rev()
+                .enumerate()
+                .find(|(_, x)| **x != 0)
+                .map_or(256, |(i, x)| i as u64 * 64 + x.leading_zeros() as u64),
+        ),
+    };
+    m.push(v)?;
+    Ok(true)
+}

@@ -1,0 +1,125 @@
+use crate::contracts::*;
+
+fn add(a: Word, b: Word) -> (Word, bool) {
+    let mut carry = 0u128;
+    let result = std::array::from_fn(|i| {
+        let x = a[i] as u128 + b[i] as u128 + carry;
+        carry = x >> 64;
+        x as u64
+    });
+    (result, carry > 0)
+}
+fn neg(x: Word) -> Word {
+    add(x.map(|v| !v), word(1)).0
+}
+fn sub(a: Word, b: Word) -> Word {
+    add(a, neg(b)).0
+}
+fn mul(a: Word, b: Word) -> Word {
+    let mut result = ZERO;
+    for i in 0..4 {
+        let mut carry = 0u128;
+        for j in 0..4 - i {
+            let x = result[i + j] as u128 + a[i] as u128 * b[j] as u128 + carry;
+            result[i + j] = x as u64;
+            carry = x >> 64;
+        }
+    }
+    result
+}
+fn bit(x: Word, i: usize) -> bool {
+    x[i / 64] >> (i % 64) & 1 != 0
+}
+fn ge(x: Word, y: Word) -> bool {
+    x.iter().rev().cmp(y.iter().rev()).is_ge()
+}
+fn divrem(a: Word, b: Word) -> (Word, Word) {
+    if b == ZERO {
+        return (ZERO, ZERO);
+    }
+    let (mut q, mut r) = (ZERO, ZERO);
+    for i in (0..256).rev() {
+        let (mut next, high) = add(r, r);
+        next[0] |= bit(a, i) as u64;
+        r = if high || ge(next, b) {
+            q[i / 64] |= 1u64 << (i % 64);
+            sub(next, b)
+        } else {
+            next
+        };
+    }
+    (q, r)
+}
+// Both inputs are reduced. Retain the carry until after the modular subtraction.
+fn plus_mod(x: Word, y: Word, n: Word) -> Word {
+    let (sum, carry) = add(x, y);
+    if carry || ge(sum, n) {
+        sub(sum, n)
+    } else {
+        sum
+    }
+}
+fn modular(a: Word, b: Word, n: Word, product: bool) -> Word {
+    if n == ZERO {
+        return ZERO;
+    }
+    let mut x = divrem(a, n).1;
+    if !product {
+        return plus_mod(x, divrem(b, n).1, n);
+    }
+    let mut value = ZERO;
+    for i in 0..256 {
+        if bit(b, i) {
+            value = plus_mod(value, x, n)
+        }
+        x = plus_mod(x, x, n);
+    }
+    value
+}
+
+pub fn handle(m: &mut Machine, op: u8, _: Word) -> Vm<bool> {
+    if !(1..=11).contains(&op) {
+        return Ok(false);
+    }
+    m.charge([0, 3, 5, 3, 5, 5, 5, 5, 8, 8, 10, 5][op as usize])?;
+    let (a, b) = (m.pop()?, m.pop()?);
+    let v = match op {
+        1 => add(a, b).0,
+        2 => mul(a, b),
+        3 => sub(a, b),
+        4 => divrem(a, b).0,
+        5 | 7 => {
+            let abs = |x| if signed(x) { neg(x) } else { x };
+            let (q, r) = divrem(abs(a), abs(b));
+            let x = if op == 5 { q } else { r };
+            if signed(a) ^ (op == 5 && signed(b)) {
+                neg(x)
+            } else {
+                x
+            }
+        }
+        6 => divrem(a, b).1,
+        8 | 9 => modular(a, b, m.pop()?, op == 9),
+        10 => {
+            let bytes = 32 - encode(b).iter().take_while(|v| **v == 0).count();
+            m.charge(bytes as u64 * if m.eips.contains(&160) { 50 } else { 10 })?;
+            let (mut power, mut result) = (a, word(1));
+            for i in 0..bytes * 8 {
+                if bit(b, i) {
+                    result = mul(result, power)
+                }
+                power = mul(power, power);
+            }
+            result
+        }
+        _ => {
+            let mut bytes = encode(b);
+            let start = 31 - index(a).unwrap_or(31).min(31);
+            let fill = if bytes[start] & 128 != 0 { 255 } else { 0 };
+            bytes[..start].fill(fill);
+            decode(&bytes)
+        }
+    };
+    m.push(v)?;
+    Ok(true)
+}

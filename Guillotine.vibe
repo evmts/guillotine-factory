@@ -39,16 +39,20 @@ export function buildFactory(steps: Step[], author: boolean) {
   const features = steps.filter(s => s.id.endsWith("-doc")).map(s => s.id.slice(0, -4))
     .filter(id => id !== "contracts" && id !== "integration")
   const outputs = steps.map(s => s.path)
+  // Integration only needs the published ports when no feature source is in its read set.
+  const independent = !steps.find(s => s.id === "integration")!.dependsOn.some(id => features.includes(id))
+  const parallel = Node.all({
+    ...Object.fromEntries(features.map(id => [id, lane(id)])),
+    rules: call("rules"),
+    integrationLane: independent ? lane("integration")
+      : Node.andThen(call("integration-doc"), call("integration-test")),
+  })
   const tier = author ? "irreversible" as const : "sealed" as const
   const flow = Flow.make("Guillotine/Build", {
     payload: {}, success: Schema.String, error: Schema.String,
     effects: { reads: outputs, writes: outputs, tier, mode: "expected", onConflict: "serialize" },
     body: Node.capture({ steps, author }, () =>
-      Node.andThen(lane("contracts"), Node.andThen(Node.all({
-        ...Object.fromEntries(features.map(id => [id, lane(id)])),
-        rules: call("rules"),
-        integrationTests: Node.andThen(call("integration-doc"), call("integration-test")),
-      }), call("integration")))),
+      Node.andThen(lane("contracts"), Node.andThen(parallel, independent ? Node.succeed("assembled") : call("integration")))),
   })
   return { steps, actions, flow }
 }
