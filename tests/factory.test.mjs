@@ -4,7 +4,16 @@ import { readFileSync, writeFileSync, readdirSync, mkdtempSync, cpSync, mkdirSyn
 import { join, resolve } from "node:path"
 import { planFor, previewSteps, runFactory } from "../factory/engine.mjs"
 import { authorSettings, makeSteps, rules, proposals, adapter } from "../factory/prompts.mjs"
-import { readSeedManifest, sha256, verifySeedDir } from "../factory/cache.mjs"
+import { Effect, ManagedRuntime } from "effect"
+import { CacheStore } from "@smthrs/step-cache"
+import {
+  hydrateSeed,
+  openStoreLayer,
+  lookupCache,
+  readSeedManifest,
+  sha256,
+  verifySeedDir,
+} from "../factory/cache.mjs"
 import { compare, compareStates, states, properties } from "../factory/checks.mjs"
 import { verify, execute } from "../factory/ci.mjs"
 import mini from "../products/mini.json" with { type: "json" }
@@ -280,4 +289,30 @@ const wait=setInterval(()=>{
   assert.equal(result.hits, 0)
   assert.equal(author.remaining, 0)
   assert.equal(result.steps.filter((r) => r.model === "concurrency-probe").length, 7)
+})
+
+test("a late conflicting cache result rolls back the entire incoming batch", async (t) => {
+  const rt = ManagedRuntime.make(openStoreLayer(scratch(t)))
+  const [first, last] = Object.values(readSeedManifest(seedDir).manifest.entries)
+  try {
+    await rt.runPromise(
+      Effect.gen(function* () {
+        const cache = yield* CacheStore.CacheStore
+        yield* cache.put({
+          keyDigest: last.stepKey,
+          result: { conflicting: true },
+          meta: last.meta,
+          recordedRunId: last.recordedRunId,
+          recordedEventSeq: last.recordedEventSeq,
+          createdAtMs: last.createdAtMs,
+        })
+      }),
+    )
+    const selected = new Set([first.stepKey, last.stepKey])
+    await assert.rejects(rt.runPromise(hydrateSeed(seedDir, expectedSeedDigest, selected)), /conflict/i)
+    assert.equal(await rt.runPromise(lookupCache(first.stepKey)), null)
+    assert.deepEqual({ ...(await rt.runPromise(lookupCache(last.stepKey))).result }, { conflicting: true })
+  } finally {
+    await rt.dispose()
+  }
 })

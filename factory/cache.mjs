@@ -67,7 +67,7 @@ export function openStoreLayer(root) {
   const artifacts = ArtifactStore.layerFileSystem({ directory: join(root, "artifacts") }).pipe(
     Layer.provide(Layer.merge(NodeFileSystem.layer, NodePath.layer)),
   )
-  return Layer.mergeAll(journal, cache, artifacts, Digest.layerWebCrypto)
+  return Layer.mergeAll(journal, cache, artifacts, Digest.layerWebCrypto, db)
 }
 
 // Compute exact @smthrs/plan StepKey.content key folding full step identity:
@@ -286,6 +286,10 @@ export const hydrateSeed = (seedDir, expectedDigest = null, selected = null) =>
     const cache = yield* CacheStore.CacheStore
     const artifacts = yield* ArtifactStore.ArtifactStore
 
+    const writer = yield* DurableWriter.DurableWriter
+    const rows = []
+    const contents = new Map()
+    // Verify everything before writing. Identical content across recipes is stored once.
     for (const [key, entry] of Object.entries(loaded.manifest.entries)) {
       if (key !== entry.stepKey) {
         return yield* Effect.fail(Error("Tampered seed manifest key mismatch: " + key))
@@ -294,33 +298,46 @@ export const hydrateSeed = (seedDir, expectedDigest = null, selected = null) =>
         try: () => verifySeedEntry(entry, seedDir),
         catch: (e) => Error("Seed verification failed: " + (e?.message ?? String(e))),
       })
-
       if (selected && !selected.has(key)) continue
-      for (const [digest, bytes] of blobs.entries()) {
-        const stored = yield* artifacts.put(bytes)
-        if (stored !== digest) {
-          return yield* Effect.fail(Error("ArtifactStore digest mismatch for " + digest))
-        }
-      }
-
-      const putOutcome = yield* cache.put({
-        keyDigest: entry.stepKey,
-        result: {
-          outputs: entry.outputs,
-          evidence: verified,
-        },
+      for (const [digest, bytes] of blobs) contents.set(digest, bytes)
+      rows.push({
+        keyDigest: key,
+        result: { outputs: entry.outputs, evidence: verified },
         meta: entry.meta,
         createdAtMs: entry.createdAtMs,
         recordedRunId: entry.recordedRunId,
         recordedEventSeq: entry.recordedEventSeq,
       })
-      if (putOutcome._tag === "Conflict") {
-        return yield* Effect.fail(Error("CacheStore conflict for tampered stepKey: " + entry.stepKey))
-      }
+    }
 
-      provenanceByKey.set(entry.stepKey, {
-        runId: entry.recordedRunId,
-        eventSeq: entry.recordedEventSeq,
+    // Immutable blobs have disjoint names. Keep file IO outside the SQL transaction.
+    yield* Effect.forEach(
+      contents.entries(),
+      ([digest, bytes]) =>
+        Effect.gen(function* () {
+          const stored = yield* artifacts.put(bytes)
+          if (stored !== digest)
+            return yield* Effect.fail(Error("ArtifactStore digest mismatch for " + digest))
+        }),
+      { concurrency: 8, discard: true },
+    )
+
+    // CacheStore.put joins the same Smithers DurableWriter. One commit admits the complete set.
+    if (rows.length)
+      yield* writer.write(
+        Effect.gen(function* () {
+          for (const row of rows) {
+            const outcome = yield* cache.put(row)
+            if (outcome._tag === "Conflict") {
+              return yield* Effect.fail(Error("CacheStore conflict for tampered stepKey: " + row.keyDigest))
+            }
+          }
+        }),
+      )
+    for (const row of rows) {
+      provenanceByKey.set(row.keyDigest, {
+        runId: row.recordedRunId,
+        eventSeq: row.recordedEventSeq,
       })
     }
 
