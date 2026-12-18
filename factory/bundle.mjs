@@ -17,9 +17,6 @@ export function fingerprint(base = root) {
   return {
     flow: digest(base, [
       "Guillotine.vibe",
-      "library/AgentFiles.vibe",
-      "library/GenerationEvidence.vibe",
-      "agent.json",
       "tsconfig.json",
     ]),
     source: digest(base, [
@@ -27,8 +24,6 @@ export function fingerprint(base = root) {
       "bun.lock",
       "package.json",
       "dist/Guillotine.js",
-      "dist/agent/AgentFiles.js",
-      "dist/agent/GenerationEvidence.js",
       ...readdirSync(join(base, "factory"))
         .filter((name) => name.endsWith(".mjs"))
         .sort()
