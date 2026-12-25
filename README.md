@@ -70,3 +70,16 @@ The [VibeLang flow](Guillotine.vibe) establishes a shared contract, then runs in
 A kernel has 25 actions. A language change keeps 17 keys, a dispatch change keeps 22 in Rust and 21 in JavaScript or Python, and a fork change keeps 24. An already recorded target can hit every key. A missing implementation stops replay and exposes an [author packet](docs/build.md#author-an-unrecorded-step). No agent is contacted automatically.
 
 [Generation records and attribution](NOTICE.md) · [How to extend the factory](docs/build.md) · [CI tests](tests/factory.test.mjs)
+
+## Check regeneration against upstream
+
+After installing dependencies and compiling the factory, point it at an existing [evmts/guillotine](https://github.com/evmts/guillotine) clone. Refresh the remote tracking branch first.
+
+```sh
+git -C ../guillotine fetch origin main
+node tools/reproduce.mjs ../guillotine --choice memory=paged --language python --fork cancun
+```
+
+This runs the recorded CI build twice in separate empty output directories. A changed, missing or additional generated source file fails the repeat check. The command saves both runs and a `comparison.json` in the printed evidence directory.
+
+The report also compares exact relative paths and Git blob IDs against the fetched upstream commit. It includes recognized source and test extensions, excludes symlinks, dependency directories and local build caches, and lists every difference. Upstream code is never executed. Set `REQUIRE_SOURCE_PARITY=1` to exit with code 2 on any upstream source difference. Reproducing the recorded example alone does not establish full behavioral or source parity.
