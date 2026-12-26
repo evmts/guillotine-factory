@@ -1,6 +1,6 @@
 # Building a variant
 
-Use a trusted checkout with Node 24, Bun 1.4.5 and Python 3.9 or newer. For Rust and the full matrix, put stable Rust and Cargo on PATH (tested with 1.99). Run from the repository root.
+Use a trusted checkout with Node 26.15.1 and Bun 1.4.5 to match [CI](../.github/workflows/ci.yml). Install Python 3.9 or newer. For Rust and the full matrix, put stable Rust and Cargo on PATH (tested with 1.99). Run from the repository root.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts

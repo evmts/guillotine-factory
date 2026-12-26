@@ -6,7 +6,9 @@ Choose how your interpreter works in Markdown. Smithers turns those decisions in
 
 ## Try a build
 
-Use Node 24, Bun 1.4.5 and Python 3.9+. For Rust builds and the full test matrix, put stable Rust and Cargo on PATH. The ten recorded kernels run offline after installation.
+Use Node 26.15.1 and Bun 1.4.5 to match [CI](.github/workflows/ci.yml), plus Python 3.9+. For Rust builds and the full test matrix, put stable Rust and Cargo on PATH. The ten recorded kernels run offline after installation.
+
+The factory creates the output directories. If `.vibe/mini` or `.vibe/scheduled` already exists, choose a new name in both command blocks.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -23,7 +25,9 @@ for vm in mini scheduled; do
 done
 ```
 
-Both results should end in `2a` with zero gas remaining. See [the build guide](docs/build.md) for fresh run directories, agent authoring and custom CI.
+Both runs should return `"status": "ok"`, a 32-byte `output` ending in `2a` and zero gas remaining. The five `PUSH1` instructions cost 15 gas in total. `ADD` and `MSTORE` cost 3 each, and [expanding memory](prompts/kernel/memory.md) to the first word costs another 3. Try changing `gas` to 23 to see `out_of_gas` in both runs.
+
+See [the build guide](docs/build.md) for fresh run directories, agent authoring and custom CI.
 
 ## Build Rust in parallel
 
