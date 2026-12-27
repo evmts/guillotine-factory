@@ -124,10 +124,18 @@ test("bounded local author protocol records a miss and replays with no author pr
   // Test double verifies the transport only. Never run or count its output as a VM.
   writeFileSync(
     agent,
-    "#!/usr/bin/env node\nlet input=''\nfor await(const c of process.stdin) input+=c\nconsole.log('// transport '+JSON.parse(input).id)\n",
+    `#!/usr/bin/env node
+import { readFileSync } from "node:fs"
+const { id, model, stepKey } = JSON.parse(readFileSync(0, "utf8"))
+console.log("// transport " + JSON.stringify({ id, model, stepKey }))
+`,
     { mode: 0o700 },
   )
   const author = authorSettings({ agent, model: "transport-double", limit: 8, jobs: 2 })
+  const rows = await previewSteps({ ...settings, product: mini, author })
+  const packet = rows.find((row) => row.id === "contracts").request
+  assert.equal(packet.model, "transport-double")
+  assert.ok(packet.stepKey)
   const writeSeedDir = join(root, "records")
   cpSync(seedDir, writeSeedDir, { recursive: true })
   const run = await runFactory({ ...settings, product: mini, outDir, mode: "record", author, writeSeedDir })
@@ -135,6 +143,9 @@ test("bounded local author protocol records a miss and replays with no author pr
   assert.equal(run.seedStore, "memory")
   assert.equal(run.misses, 8)
   assert.equal(author.remaining, 0)
+  const contract = readFileSync(join(outDir, "workspace", packet.path), "utf8").trim()
+  const expected = { id: "contracts", model: packet.model, stepKey: packet.stepKey }
+  assert.equal(contract, "// transport " + JSON.stringify(expected))
   rmSync(agent)
   const replay = await runFactory({
     product: mini,

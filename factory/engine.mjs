@@ -110,7 +110,7 @@ async function previewWithInputs(product, author, steps, lookup) {
     }
     const upstreamFiles = step.reads.map((f) => inputs.get(f))
     const request = buildStepPrompt(product, step, upstreamFiles)
-    const { stepKey } = await resolveKey(product, step, author, upstreamFiles, request, (key) =>
+    const { identity, stepKey } = await resolveKey(product, step, author, upstreamFiles, request, (key) =>
       Boolean(lookup(key)),
     )
     const hit = lookup(stepKey)
@@ -137,7 +137,7 @@ async function previewWithInputs(product, author, steps, lookup) {
       status,
       stepKey,
       ...(status === "author"
-        ? { request: { ...request, id: step.id, path: step.path, stepKey, upstreamFiles } }
+        ? { request: { ...request, id: step.id, path: step.path, stepKey, model: identity.model, upstreamFiles } }
         : {}),
     })
     if (content !== undefined) inputs.set(step.path, { path: step.path, content, sha256: sha256(content) })
