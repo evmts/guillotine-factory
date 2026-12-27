@@ -179,6 +179,13 @@ export async function runFactory({
   const startMs = performance.now()
   const stepReports = new Map()
   const misses = []
+  // An interrupted flow can still have author calls writing to the store.
+  const started = []
+  const track = (run) => {
+    const task = run()
+    started.push(task)
+    return task
+  }
 
   try {
     // Hydrate portable seed records into @smthrs/step-cache CacheStore + @smthrs/artifacts ArtifactStore.
@@ -199,7 +206,7 @@ export async function runFactory({
       return action.toLayer(
         () =>
           Effect.tryPromise({
-            try: async () => {
+            try: () => track(async () => {
               const stepStart = performance.now()
               // 1. Read ONLY declared upstream artifacts from clean workDir.
               const upstreamFiles = step.reads.map((relPath) => {
@@ -407,7 +414,7 @@ export async function runFactory({
               stepReports.set(step.id, report)
               if (onStep) onStep(report)
               return outputHash
-            },
+            }),
             catch: (err) => (err instanceof Error ? err.message : String(err)),
           }),
         { implementationVersion: FACTORY_VERSION },
@@ -513,6 +520,7 @@ export async function runFactory({
     wrapped.factoryReport = failureReport
     throw wrapped
   } finally {
+    await Promise.allSettled(started)
     await storeRuntime.dispose()
   }
 }

@@ -174,6 +174,21 @@ test("state gate withholds oracle and rejects missing, corrupt and malformed res
   assert.throws(() => compare(properties(mini), "{}"))
 })
 
+test("glacier fixture forks map to their ordered activation names", (t) => {
+  const fixtures = join(scratch(t), "suite.json")
+  const hash = "0x" + "ab".repeat(32)
+  const load = (fork, product) => {
+    const cases = [{ hash, logs: hash, indexes: { gas: 0, value: 0, data: 0 } }]
+    const bytes = JSON.stringify({ one: { env: {}, pre: {}, transaction: {}, post: { [fork]: cases } } })
+    writeFileSync(fixtures, bytes)
+    return states(product, { fixtures, digest: sha256(bytes) })
+  }
+  for (const fork of ["MuirGlacier", "ArrowGlacier", "GrayGlacier"])
+    assert.equal(load(fork, full)[0].input.fork, fork)
+  assert.throws(() => load("ArrowGlacier", { ...full, fork: "berlin" }), /Unsupported fixture fork/)
+  assert.throws(() => load("Amsterdam", full), /Unsupported fixture fork/)
+})
+
 test("ten actual kernels compile and agree including gas, traces, jumps, page crossings and errors", async (t) => {
   const root = scratch(t),
     keys = new Set()

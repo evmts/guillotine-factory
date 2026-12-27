@@ -7,8 +7,6 @@ import { loadRuntime } from "./factory/bundle.mjs"
 const read = (file) => readFileSync(file, "utf8").trim()
 const save = (path, x) => writeFileSync(path, JSON.stringify(x, null, 2) + "\n", { mode: 0o600, flag: "wx" })
 async function main() {
-  const { previewSteps, runFactory, adapter, authorSettings, verifySeedDir, inspectInventory, verify } =
-    await loadRuntime()
   const { values: v, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -28,6 +26,13 @@ async function main() {
     positionals.length === 1 && ["plan", "build", "record", "ci", "inventory"].includes(cmd),
     "Usage: node factory.mjs plan|build|record|ci|inventory [--product products/mini.json]",
   )
+  if (v["max-ms"] !== undefined) {
+    assert(cmd === "ci", "--max-ms is a CI gate")
+    const maxMs = Number(v["max-ms"])
+    assert(Number.isSafeInteger(maxMs) && maxMs > 0, "Use a positive --max-ms")
+  }
+  const { previewSteps, runFactory, adapter, authorSettings, verifySeedDir, inspectInventory, verify } =
+    await loadRuntime()
   if (cmd === "inventory") {
     console.log(JSON.stringify(inspectInventory(v.fixtures)))
     return
@@ -37,7 +42,8 @@ async function main() {
   for (const k of ["enable", "disable", "options"])
     if (v[k] !== undefined)
       product[k] = v[k] ? v[k].split(",").map((x) => (k === "options" ? x : Number(x))) : []
-  if (v.choice) {
+  if (v.choice === "") product.choices = {}
+  else if (v.choice) {
     product.choices = { ...product.choices }
     for (const pair of v.choice.split(",")) {
       assert(/^[a-z][a-z0-9_-]*=[a-z][a-z0-9_-]*$/.test(pair), "Use --choice lane=decision")
@@ -50,7 +56,6 @@ async function main() {
       assert(cmd === "ci" && product.scope === "complete", "State fixtures require complete CI")
   if (v["tests-only"])
     assert(cmd === "record" || cmd === "build", "Tests-only preparation cannot verify a VM")
-  if (v["max-ms"] !== undefined) assert(cmd === "ci", "--max-ms is a CI gate")
   assert(!v.agent || !v.answers, "Choose one author")
   assert(["record", "plan"].includes(cmd) || (!v.agent && !v.answers && !v.cold), "Replay cannot author code")
   assert(!v.packets || cmd === "plan", "Only plan writes packets")
@@ -60,15 +65,15 @@ async function main() {
     jobs: Number(v.jobs ?? (parallelKernel ? 7 : 4)),
     limit: Number(v.limit ?? 0),
   })
-  if (v.records && !v.agent && !v.model && existsSync(v.records + ".identity.json")) {
-    const identity = JSON.parse(read(v.records + ".identity.json"))
+  const defaults = product.scope === "complete" && product.language === "rust" ? "records-state" : "records"
+  const seedDir = resolve(v.cold ? ".vibe/unseeded" : (v.records ?? defaults))
+  if (v.records && !v.cold && !v.agent && !v.model && existsSync(seedDir + ".identity.json")) {
+    const identity = JSON.parse(read(seedDir + ".identity.json"))
     assert(["interactive", "agent-cli"].includes(identity.provider) && Array.isArray(identity.tools))
     if (cmd === "record" && identity.provider === "agent-cli")
       throw Error("Pass the original --agent, --model and --limit to continue CLI authorship")
     author.identity = identity
   }
-  const defaults = product.scope === "complete" && product.language === "rust" ? "records-state" : "records"
-  const seedDir = resolve(v.cold ? ".vibe/unseeded" : (v.records ?? defaults))
   const expectedSeedDigest = v.cold ? null : read(seedDir + ".sha256")
   if (v.cold) assert(!existsSync(seedDir))
   else {
@@ -100,6 +105,11 @@ async function main() {
   const writeSeedDir = cmd === "record" ? join(outDir, "records") : null
   if (writeSeedDir && !v.cold) cpSync(seedDir, writeSeedDir, { recursive: true })
   console.log("Run", outDir)
+  const sealRecords = () => {
+    const { manifestSha256 } = verifySeedDir(writeSeedDir)
+    save(writeSeedDir + ".identity.json", author.identity)
+    writeFileSync(writeSeedDir + ".sha256", manifestSha256 + "\n", { flag: "wx" })
+  }
   const result = await runFactory({
     product,
     mode: writeSeedDir ? "record" : "replay",
@@ -110,11 +120,20 @@ async function main() {
     testsOnly: v["tests-only"],
     persistArtifacts: v["persist-artifacts"],
     author,
+  }).catch((error) => {
+    // A failed run may already have exported verified steps. Preserve the original failure.
+    if (writeSeedDir && existsSync(join(writeSeedDir, "manifest.json"))) {
+      try {
+        sealRecords()
+        console.error("Review finished records before retrying with --records", writeSeedDir)
+      } catch (cause) {
+        console.error("Could not save partial records:", String(cause.message || cause).slice(0, 300))
+      }
+    }
+    throw error
   })
   if (writeSeedDir) {
-    const { manifestSha256 } = verifySeedDir(writeSeedDir)
-    writeFileSync(writeSeedDir + ".sha256", manifestSha256 + "\n")
-    save(writeSeedDir + ".identity.json", author.identity)
+    sealRecords()
     console.log("Review generated code before CI. Records", writeSeedDir)
   }
   console.log(

@@ -20,7 +20,7 @@ The default replay uses Smithers’ in-memory artifact store for the second copy
 
 ## Make a choice
 
-Copy a product JSON file or pass flags. Each comma-separated list flag replaces the corresponding list. Use an empty string to clear a list.
+Copy a product JSON file or pass flags. The `--enable`, `--disable` and `--options` flags replace their corresponding lists. The `--choice` flag overrides only the lanes you name. Pass an empty string to clear a list or all choices.
 
 | Field | Examples and constraints |
 | --- | --- |
@@ -69,6 +69,8 @@ node factory.mjs ci --choice arithmetic=limbs --records .vibe/variant/records --
 Use `--cold` on plan and record for no seeded inputs. Default interactive author identity is codex-session. If another agent authors the entire program use `--model NAME` on plan and record. A different provider or model identity invalidates the code it owns. The records, adjacent .sha256 and .identity.json files form the portable result. Never replace the trusted digest based on an untrusted download.
 
 For a trusted local author executable use `node factory.mjs record --agent /absolute/path --model MODEL --limit 8 --jobs 3`. The executable reads one JSON object on stdin containing stepKey, id, path, system, task and prompt, and writes only the requested UTF-8 file on stdout. The host sets a fresh working directory and HOME, passes PATH, bounds stdout to 1 MiB and sets a 180-second timeout. Limit counts invocations, including failures. It is not a dollar budget. The executable is responsible for enforcing the selected model and provider policy. No shell, automatic repair or paid provider is configured. Review the executable, PATH and adapters before use. File declarations and a fresh directory are not an OS sandbox. CI executes the configured commands. Use a disposable offline environment without secrets for generated code.
+
+If recording fails after some steps finish, review the saved answers and check for the `records.sha256` and `records.identity.json` files beside the run’s `records` directory. Retry with `--records` pointing to that directory, a new `--out`, and the same product, author and model. Omit `--cold` and set `--limit` to cover the remaining calls.
 
 ## Complete architecture
 

@@ -119,6 +119,9 @@ export function states(product, { fixtures, digest }) {
         EIP150: "tangerine_whistle",
         EIP158: "spurious_dragon",
         ConstantinopleFix: "petersburg",
+        MuirGlacier: "muir_glacier",
+        ArrowGlacier: "arrow_glacier",
+        GrayGlacier: "gray_glacier",
       }
       const name = alias[fork] ?? fork.toLowerCase()
       assert(
