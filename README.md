@@ -17,6 +17,8 @@ node factory.mjs ci --language python --choice memory=paged --fork cancun --out 
 node factory.mjs ci --language python --choice memory=paged --fork cancun --architecture guillotine --out .vibe/scheduled
 ```
 
+Run `node --test tests/vectors.test.mjs` to check the kernel vectors without compiling a VM. CI validates the generated cases before compilation. If a case lacks VM input, status or gas, fix the named vector in its kernel prompt and regenerate it.
+
 Run the same bytecode in both. This adds 20 and 22, writes one 32-byte word and returns it.
 
 ```sh

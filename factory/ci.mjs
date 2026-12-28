@@ -75,6 +75,7 @@ export async function verify(product, report, flags = {}) {
   audit()
   const complete = product.scope === "complete"
   const suite = complete ? stateSuite(product, flags) : null
+  let kernelCases
   const checks = {},
     timings = {},
     caseRows = properties(product)
@@ -110,9 +111,8 @@ export async function verify(product, report, flags = {}) {
     }
   } else
     jobs.vectors = async () => {
-      const rows = vectors(cwd, files)
-      compare(rows, await execute(cwd, commands.run, lines(rows)))
-      return rows.length
+      compare(kernelCases, await execute(cwd, commands.run, lines(kernelCases)))
+      return kernelCases.length
     }
   const plan = verification(Object.keys(jobs).slice(1), Object.keys(files))
   const layers = Object.entries(plan.actions).map(([id, action]) =>
@@ -151,6 +151,7 @@ export async function verify(product, report, flags = {}) {
     fixtureDigest: flags.digest,
   }
   try {
+    if (!complete) kernelCases = vectors(cwd, files)
     await Effect.runPromise(plan.flow.execute({}, { executionId }).pipe(Effect.provide(runtime)))
     assert.deepEqual(Object.keys(checks).sort(), Object.keys(jobs).sort())
     audit()

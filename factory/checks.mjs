@@ -1,18 +1,9 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { join } from "node:path"
 import { sha256 } from "./cache.mjs"
 import { rules, forks } from "./prompts.mjs"
 
-export function vectors(workspace, files) {
-  return Object.keys(files)
-    .filter((f) => f.startsWith("test/") && f.endsWith(".json"))
-    .flatMap((f) => {
-      const cases = JSON.parse(readFileSync(join(workspace, f)))
-      assert(Array.isArray(cases) && cases.length, "Missing cases in " + f)
-      return cases
-    })
-}
+export { compare, vectors } from "./vectors.mjs"
 
 // Seeded, independent of the generated language or dispatch strategy.
 export function properties(product) {
@@ -89,18 +80,6 @@ export function properties(product) {
     }
   }
   return rows
-}
-
-export function compare(rows, stdout) {
-  const lines = stdout.trim().split("\n")
-  assert(rows.length && lines.length === rows.length, "Missing or extra responses")
-  return rows.map(({ expect }, i) => {
-    const value = JSON.parse(lines[i])
-    assert(expect && Object.hasOwn(expect, "status") && Object.hasOwn(expect, "gas"))
-    for (const [key, want] of Object.entries(expect))
-      assert.deepEqual(value[key], want, "case " + i + " " + key)
-    return value
-  })
 }
 
 // Accept a pinned GeneralStateTests JSON file. Send the case inputs only.
