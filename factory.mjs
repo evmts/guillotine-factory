@@ -78,11 +78,11 @@ async function main() {
   if (v.cold) assert(!existsSync(seedDir))
   else {
     assert(/^[0-9a-f]{64}$/.test(expectedSeedDigest), "Invalid record digest")
-    // Build and CI already check every blob inside hydrateSeed before writing.
-    if (cmd === "plan" || cmd === "record") verifySeedDir(seedDir, expectedSeedDigest)
+    // Plan verifies the same snapshot it previews. Build and CI verify inside hydrateSeed.
+    if (cmd === "record") verifySeedDir(seedDir, expectedSeedDigest)
   }
   if (cmd === "plan") {
-    const rows = await previewSteps({ product, seedDir, expectedSeedDigest, author })
+    const rows = await previewSteps({ product, seedDir, expectedSeedDigest, author, verifyAll: true })
     if (parallelKernel)
       console.log("Shared kernel contract · up to", Math.min(7, author.jobs), "simultaneous author calls")
     if (v.packets) mkdirSync(v.packets, { recursive: false, mode: 0o700 })
