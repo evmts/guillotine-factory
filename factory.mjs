@@ -11,10 +11,11 @@ async function main() {
     allowPositionals: true,
     options: {
       ...Object.fromEntries(
-        "choice product language fork architecture enable disable options packets answers agent model jobs limit records out fixtures digest state-jobs expect-cases max-ms"
+        "product language fork architecture enable disable options packets answers agent model jobs limit records out fixtures digest state-jobs expect-cases max-ms"
           .split(" ")
           .map((k) => [k, { type: "string" }]),
       ),
+      choice: { type: "string", multiple: true },
       reviewed: { type: "boolean" },
       cold: { type: "boolean" },
       "persist-artifacts": { type: "boolean" },
@@ -42,10 +43,13 @@ async function main() {
   for (const k of ["enable", "disable", "options"])
     if (v[k] !== undefined)
       product[k] = v[k] ? v[k].split(",").map((x) => (k === "options" ? x : Number(x))) : []
-  if (v.choice === "") product.choices = {}
-  else if (v.choice) {
-    product.choices = { ...product.choices }
-    for (const pair of v.choice.split(",")) {
+  for (const choice of v.choice ?? []) {
+    if (choice === "") {
+      product.choices = {}
+      continue
+    }
+    product.choices ??= {}
+    for (const pair of choice.split(",")) {
       assert(/^[a-z][a-z0-9_-]*=[a-z][a-z0-9_-]*$/.test(pair), "Use --choice lane=decision")
       const [lane, decision] = pair.split("=")
       product.choices[lane] = decision

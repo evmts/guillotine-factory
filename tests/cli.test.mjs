@@ -69,3 +69,12 @@ test("an empty choice clears product choices and a named choice merges by lane",
   assert.equal(plan("--product", product, "--choice="), plan())
   assert.match(plan("--product", product, "--choice", "memory=paged"), /author\s+arithmetic\s/)
 })
+
+test("repeated choices have the same effect as a comma-separated list", () => {
+  const combined = cli("plan", "--choice", "arithmetic=limbs,memory=paged")
+  const repeated = cli("plan", "--choice", "arithmetic=limbs", "--choice", "memory=paged")
+  assert.equal(combined.status, 0, combined.stderr)
+  assert.equal(repeated.status, 0, repeated.stderr)
+  assert.match(combined.stdout, /author\s+arithmetic\s+/)
+  assert.equal(repeated.stdout, combined.stdout)
+})
