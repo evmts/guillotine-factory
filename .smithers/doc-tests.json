@@ -1,0 +1,12 @@
+{
+  "$repository": "evmts/guillotine-factory",
+  "README.md": [
+    "tests/reproduce.test.mjs"
+  ],
+  "docs/build.md": [
+    "tests/reproduce.test.mjs"
+  ],
+  ".agents/skills/guillotine-factory/SKILL.md": [
+    "tests/reproduce.test.mjs"
+  ]
+}

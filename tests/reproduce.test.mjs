@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { snapshot, compare, reference } from '../tools/reproduce.mjs'
 
-test('two independent source trees detect changes, deletions, extras and links', t => {
+test('Docs: Reproduction reports changed, missing and extra files separately and rejects symbolic links.', t => {
   const tmp = () => {
     const path = mkdtempSync(join(tmpdir(),'factory-test-'))
     t.after(()=>rmSync(path,{recursive:true,force:true}))
@@ -29,7 +29,7 @@ test('two independent source trees detect changes, deletions, extras and links',
   assert.throws(()=>snapshot(b),/Unexpected link/)
 })
 
-test('comparison reads the remote tracking revision and rejects another project', t => {
+test('Docs: The comparison checks the remote tracking revision and rejects another project.', t => {
   const d = mkdtempSync(join(tmpdir(),'factory-ref-'))
   t.after(()=>rmSync(d,{recursive:true,force:true}))
   const git = (...args) => execFileSync('git',['-C',d,'-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false','-c','user.name=Tester','-c','user.email=test@example.invalid',...args],{encoding:'utf8'}).trim()

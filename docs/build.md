@@ -130,3 +130,11 @@ The directory path requires an exact case count. A changed file, unsupported for
 Workers pull batches as slots free up. Each batch contains up to 256 cases or about 8 MiB of request data. A larger single case travels alone. Each worker launches the adapter once per batch. The limit is 32 workers. Memory scales with the largest parsed fixture file and in-flight batches. The runner reports totals by fork, throughput, build execution ID, fixture digest and time in ci-report.json.
 
 `--max-ms` is a pass/fail threshold checked after execution. It measures the CI process including module loading, replay, fixture inventory, compilation and all checks. It does not terminate long-running jobs, include dependency installation, fetch fixtures or time earlier authoring. For a cold end-to-end claim start a separate wall clock before generating the first file and stop after the final passing CI result. Include repairs, review time and any setup in scope. Publish the exact commit, hardware, author concurrency, model, fork scope, failures, skipped cases and reuse counts.
+
+## Tested behavior
+
+<!-- smithers:examples -->
+- Reproduction reports changed, missing and extra files separately and rejects symbolic links. [Test](https://github.com/evmts/guillotine-factory/blob/main/tests/reproduce.test.mjs#L9)
+- The comparison checks the remote tracking revision and rejects another project. [Test](https://github.com/evmts/guillotine-factory/blob/main/tests/reproduce.test.mjs#L32)
+<!-- tests 762576b1d011559a284f37cfbcf3f780a53bcb2c6ce3d6ead913b38eb6673913 -->
+<!-- /smithers:examples -->

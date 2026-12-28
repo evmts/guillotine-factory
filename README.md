@@ -87,3 +87,13 @@ node tools/reproduce.mjs ../guillotine --choice memory=paged --language python -
 This runs the recorded CI build twice in separate empty output directories. A changed, missing or additional generated source file fails the repeat check. The command saves both runs and a `comparison.json` in the printed evidence directory.
 
 The report also compares exact relative paths and Git blob IDs against the fetched upstream commit. It includes recognized source and test extensions, excludes symlinks, dependency directories and local build caches, and lists every difference. Upstream code is never executed. Set `REQUIRE_SOURCE_PARITY=1` to exit with code 2 on any upstream source difference. Reproducing the recorded example alone does not establish full behavioral or source parity.
+
+## Tested behavior
+
+<!-- smithers:examples -->
+- Reproduction reports changed, missing and extra files separately and rejects symbolic links. [Test](https://github.com/evmts/guillotine-factory/blob/main/tests/reproduce.test.mjs#L9)
+- The comparison checks the remote tracking revision and rejects another project. [Test](https://github.com/evmts/guillotine-factory/blob/main/tests/reproduce.test.mjs#L32)
+<!-- tests 762576b1d011559a284f37cfbcf3f780a53bcb2c6ce3d6ead913b38eb6673913 -->
+<!-- /smithers:examples -->
+
+[Refresh these examples](https://github.com/smithersai/action/blob/40d0826e9f0fab38e189aa64ab8fa6a25af23303/docs/README.md) after changing the tests.
